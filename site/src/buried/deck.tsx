@@ -156,9 +156,12 @@ const cardLabel = <C extends DeckCard>(cards: C[], i: number, cardTitle: (c: C) 
   `${i + 1} of ${cards.length}: ${cardTitle(cards[i]!)}`
 
 /** A card-shaped box whose contents can size themselves in cqw. */
+// A dark shadow vanishes on a dark page, so in dark mode cards get a soft light glow and a faint edge instead.
+const DARK_GLOW = 'dark:shadow-[0_0_28px_rgba(255,255,255,0.12)] dark:ring-1 dark:ring-white/15'
+
 function CardShape({ children, className = '', ...rest }: { children?: ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`@container absolute inset-0 overflow-hidden rounded-2xl ${className}`} {...rest}>
+    <div className={`@container absolute inset-0 overflow-hidden rounded-2xl ${className} ${DARK_GLOW}`} {...rest}>
       {children}
     </div>
   )
@@ -304,7 +307,8 @@ function Slideshow<C extends DeckCard>({ cards, index, move, go, settle, renderF
 
   return (
     <div
-      className="relative aspect-[4/5] w-full touch-pan-y overflow-hidden rounded-2xl select-none"
+      // overflow-hidden (for the slide) would clip the card's own glow, so the frame carries it.
+      className={`relative aspect-[4/5] w-full touch-pan-y overflow-hidden rounded-2xl select-none ${DARK_GLOW}`}
       onPointerDown={(e) => {
         swipeStart.current = e.clientX
       }}
