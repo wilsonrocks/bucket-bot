@@ -1,15 +1,13 @@
-import ramUrl from './suits/ram.svg'
-import crowUrl from './suits/crow.svg'
-import maskUrl from './suits/mask.svg'
-import tomeUrl from './suits/tome.svg'
+import ramUrl from './suits/ram.png'
+import crowUrl from './suits/crow.png'
+import maskUrl from './suits/mask.png'
+import tomeUrl from './suits/tome.png'
 import type { Card } from './cards'
 
 /**
  * Every card in the deck is a card from the Fate Deck: a suit and a value,
  * or a Joker. The value is the big number on the card itself (3 wins
  * is the 3 of Rams, ranked #42 is the 42), so it can go past 13.
- * Mirrored in backend/logic/buried/2026/fate.ts for the share images — keep
- * them in step.
  */
 
 export type FateSuit = 'RAMS' | 'CROWS' | 'MASKS' | 'TOMES'

@@ -40,7 +40,6 @@ export interface BuriedPlayer {
   dm_sent_at: Timestamp | null;
   generated_at: Generated<Timestamp>;
   player_id: number;
-  summary_image_key: string | null;
   year: number;
 }
 

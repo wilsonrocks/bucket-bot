@@ -20,12 +20,7 @@ export interface BuriedEvent {
   place?: number
 }
 
-interface Base {
-  /** Share image path, relative to VITE_ASSETS_URL. */
-  imageKey?: string
-}
-
-export interface IntroCard extends Base {
+export interface IntroCard {
   key: 'INTRO'
   playerName: string
   eventsPlayed: number
@@ -33,40 +28,40 @@ export interface IntroCard extends Base {
   percentile: number
 }
 
-export interface MostPlayedFactionCard extends Base {
+export interface MostPlayedFactionCard {
   key: 'MOST_PLAYED_FACTION'
   faction: BuriedFaction
   events: number
   share: number
 }
 
-export interface FactionsCard extends Base {
+export interface FactionsCard {
   key: 'FACTIONS'
   factions: { faction: BuriedFaction; events: number; bestPlace?: number; factionRank?: number }[]
 }
 
-export interface VenuesCard extends Base {
+export interface VenuesCard {
   key: 'VENUES'
   venues: { name: string; town: string; events: number }[]
   regions: number
 }
 
-export interface BiggestEventCard extends Base {
+export interface BiggestEventCard {
   key: 'BIGGEST_EVENT'
   event: BuriedEvent
 }
 
-export interface PodiumsCard extends Base {
+export interface PodiumsCard {
   key: 'PODIUMS'
   events: BuriedEvent[]
 }
 
-export interface EventsWonCard extends Base {
+export interface EventsWonCard {
   key: 'EVENTS_WON'
   events: BuriedEvent[]
 }
 
-export interface RankingCard extends Base {
+export interface RankingCard {
   key: 'RANKING'
   finalRank: number
   bestRank: number
@@ -82,29 +77,29 @@ export interface PaintingAward {
   paintingImageKey?: string
 }
 
-export interface PaintingCard extends Base {
+export interface PaintingCard {
   key: 'PAINTING'
   awards: PaintingAward[]
 }
 
-/** One per painting placing; a deck can hold several, each before the PAINTING overview. */
-export interface PaintingAwardCard extends Base {
+/** One per painting placing; a deck can hold several, after the PAINTING count when there's more than one. */
+export interface PaintingAwardCard {
   key: 'PAINTING_AWARD'
   award: PaintingAward
 }
 
-export interface OrganisedCard extends Base {
+export interface OrganisedCard {
   key: 'ORGANISED'
   events: BuriedEvent[]
   playersHosted: number
 }
 
-export interface AchievementsCard extends Base {
+export interface AchievementsCard {
   key: 'ACHIEVEMENTS'
   achievements: { id: string; name: string; achievementImageKey?: string }[]
 }
 
-export interface SummaryCard extends Base {
+export interface SummaryCard {
   key: 'SUMMARY'
   playerName: string
   eventsPlayed: number

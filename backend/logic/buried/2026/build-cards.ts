@@ -1,9 +1,6 @@
 import type { BuriedEvent, BuriedFaction, Card, PaintingAward } from "./cards";
 import type { PlayerRow, ResultRow, YearData } from "./queries";
 
-/** A card before its share image has been rendered. */
-export type CardData = Card extends infer C ? (C extends Card ? Omit<C, "imageKey"> : never) : never;
-
 const groupBy = <T>(rows: T[], key: (row: T) => number) => {
   const map = new Map<number, T[]>();
   for (const row of rows) {
@@ -60,9 +57,9 @@ interface PlayerInputs {
   percentile: number;
 }
 
-export function buildCards(input: PlayerInputs): CardData[] {
+export function buildCards(input: PlayerInputs): Card[] {
   const { player, results, paintings, organised, rankings, factionRanks, achievements } = input;
-  const cards: CardData[] = [];
+  const cards: Card[] = [];
 
   const eventsPlayed = new Set(results.map((r) => r.eventId)).size;
   const gamesPlayed = results.reduce((sum, r) => sum + r.rounds, 0);
@@ -155,9 +152,10 @@ export function buildCards(input: PlayerInputs): CardData[] {
         ...(p.imageKey ? { paintingImageKey: p.imageKey } : {}),
       }),
     );
-    // A card for each placing, then the overview of them all.
+    // With several placings, a count first; then a card for each placing.
+    // One placing needs no count — its own card says it all.
+    if (awards.length > 1) cards.push({ key: "PAINTING", awards });
     for (const award of awards) cards.push({ key: "PAINTING_AWARD", award });
-    cards.push({ key: "PAINTING", awards });
   }
 
   if (organised.length > 0) {
@@ -197,7 +195,7 @@ export function buildCards(input: PlayerInputs): CardData[] {
 }
 
 /** Builds every player's deck from one fetch of the year's data. */
-export function buildAllDecks(data: YearData): Map<number, CardData[]> {
+export function buildAllDecks(data: YearData): Map<number, Card[]> {
   const results = groupBy(data.results, (r) => r.playerId);
   const paintings = groupBy(data.paintings, (r) => r.playerId);
   const organised = groupBy(data.organised, (r) => r.playerId);
@@ -212,7 +210,7 @@ export function buildAllDecks(data: YearData): Map<number, CardData[]> {
 
   const eventCounts = [...results.values()].map((rs) => new Set(rs.map((r) => r.eventId)).size);
 
-  const decks = new Map<number, CardData[]>();
+  const decks = new Map<number, Card[]>();
   for (const player of data.players) {
     const playerResults = results.get(player.id) ?? [];
     decks.set(

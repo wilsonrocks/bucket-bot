@@ -139,7 +139,7 @@ body {
   }
 }
 .buried-fade {
-  animation: buried-fade 0.2s ease-out both;
+  animation: buried-fade 0.13s ease-out both;
 }
 .buried-deal .buried-fade,
 .buried-return .buried-fade {

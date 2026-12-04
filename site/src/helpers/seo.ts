@@ -23,9 +23,8 @@ export interface SeoInput {
   /**
    * "wide" images are pre-cropped to 1200x630; "square" ones (e.g. Discord
    * avatars) get a small-thumbnail card instead so unfurls don't stretch them.
-   * "portrait" images are 1080x1350 (Malifaux Buried share cards).
    */
-  imageShape?: "wide" | "square" | "portrait";
+  imageShape?: "wide" | "square";
   type?: "website" | "article" | "profile";
   /**
    * og:url, when the shared link differs from the canonical page (e.g. a
@@ -53,13 +52,7 @@ export function seo({
   const ogUrl = `${SITE_URL}${sharePath ?? path}`;
   const ogImage = image ?? DEFAULT_OG_IMAGE;
   const ogImageType = imageMimeType(ogImage);
-  const size = !image
-    ? null
-    : imageShape === "wide"
-      ? { width: "1200", height: "630" }
-      : imageShape === "portrait"
-        ? { width: "1080", height: "1350" }
-        : null;
+  const isWide = !!image && imageShape === "wide";
 
   return {
     meta: [
@@ -73,15 +66,15 @@ export function seo({
       { property: "og:image", content: ogImage },
       { property: "og:image:secure_url", content: ogImage },
       { property: "og:image:type", content: ogImageType },
-      ...(size
+      ...(isWide
         ? [
-            { property: "og:image:width", content: size.width },
-            { property: "og:image:height", content: size.height },
+            { property: "og:image:width", content: "1200" },
+            { property: "og:image:height", content: "630" },
           ]
         : []),
       {
         name: "twitter:card",
-        content: image && !size ? "summary" : "summary_large_image",
+        content: image && !isWide ? "summary" : "summary_large_image",
       },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },

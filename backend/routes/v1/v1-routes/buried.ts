@@ -5,7 +5,6 @@ import {
   EDITIONS,
   generateBuried,
   generationStatus,
-  s3ImageIO,
   startGeneration,
 } from "../../../logic/buried";
 import { sendBuriedDms, sendBuriedTestDm } from "../../../logic/buried/send-dms";
@@ -157,7 +156,7 @@ export const generateBuriedHandler: RouteHandler<typeof generateBuriedRoute, App
   if (!(year in EDITIONS)) return c.json({ error: `No generator for ${year}` }, 404);
 
   const db = c.get("db");
-  const started = startGeneration(year, () => generateBuried(db, year, { images: s3ImageIO }));
+  const started = startGeneration(year, () => generateBuried(db, year));
   if (!started) return c.json({ error: "Generation is already running" }, 409);
   return c.json(generationStatus(year), 202);
 };

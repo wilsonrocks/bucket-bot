@@ -65,7 +65,6 @@ describe("generateBuried", () => {
     // Alice also won tourney 4, but that's 13 months ago — outside the window.
     const won = cards.find((c) => c.key === "EVENTS_WON")!;
     expect(won.events!.map((e) => e.name)).toEqual(["Tourney 1"]);
-    expect(alice.summary_image_key).toBeNull();
   });
 
   test("Bob's wins and podiums come from in-window events only", async () => {

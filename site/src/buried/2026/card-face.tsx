@@ -2,11 +2,10 @@ import { Children, isValidElement, type ReactNode } from 'react'
 import { toOrdinal } from '#/helpers/to-ordinal'
 import { textOn } from '#/helpers/text-on'
 import type { BuriedEvent, Card, SummaryCard } from './cards'
-import { cornerSuits, fateOf, SUIT_ICONS, SUITS, type Fate } from './fate'
+import { cornerSuits, fateOf, SUIT_ICONS, SUITS, type Fate, type FateSuit } from './fate'
 
 /**
- * The face of each 2026 card. All copy lives here (and, for the share
- * images, in backend/logic/buried/2026/images.tsx — keep them in step).
+ * The face of each 2026 card. All copy lives here.
  * Sizes use container-query units, so a card scales with the deck.
  */
 
@@ -25,20 +24,15 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 function Face({
   bg = INK,
   fg = BONE,
-  accent = GOLD,
   children,
 }: {
   bg?: string
   fg?: string
-  accent?: string
   children: ReactNode
 }) {
   return (
-    <div className="flex h-full w-full rounded-[3cqw] p-[3cqw]" style={{ background: bg, color: fg }}>
-      <div
-        className="flex flex-1 flex-col justify-center rounded-[2.5cqw] border-[0.4cqw] px-[6cqw] py-[5cqw]"
-        style={{ borderColor: accent }}
-      >
+    <div className="flex h-full w-full px-[3cqw]" style={{ background: bg, color: fg }}>
+      <div className="flex flex-1 flex-col justify-center px-[6cqw] py-[5cqw]">
         {reveal(children)}
       </div>
     </div>
@@ -48,8 +42,9 @@ function Face({
 // The stat itself (a <Big>, or anything marked data-stat) fades in first,
 // then, after a pause, the words one after another. Layout order is
 // unchanged; only the timing is.
-const REVEAL_STEP = 0.25
-const STAT_PAUSE = 0.5
+const REVEAL_START = 0.07
+const REVEAL_STEP = 0.17
+const STAT_PAUSE = 0.33
 
 function reveal(children: ReactNode) {
   const pieces = Children.toArray(children)
@@ -61,8 +56,8 @@ function reveal(children: ReactNode) {
   let statAt = 0
   return pieces.map((child, i) => {
     const delay = isStat[i]
-      ? 0.1 + statAt++ * REVEAL_STEP
-      : 0.1 + stats * REVEAL_STEP + STAT_PAUSE + wordAt++ * REVEAL_STEP
+      ? REVEAL_START + statAt++ * REVEAL_STEP
+      : REVEAL_START + stats * REVEAL_STEP + STAT_PAUSE + wordAt++ * REVEAL_STEP
     return (
       <div key={i} className="buried-fade" style={{ animationDelay: `${delay}s` }}>
         {child}
@@ -72,7 +67,7 @@ function reveal(children: ReactNode) {
 }
 
 const Eyebrow = ({ children, color = MUTED }: { children: ReactNode; color?: string }) => (
-  <p className="mb-[1.5cqw] text-[4.4cqw] tracking-[0.12em] uppercase" style={{ color }}>
+  <p className="mb-[1.5cqw] text-[5.5cqw] tracking-[0.12em] uppercase" style={{ color }}>
     {children}
   </p>
 )
@@ -82,12 +77,12 @@ const Big = ({ children, size = 'text-[24cqw]' }: { children: ReactNode; size?: 
 )
 
 const Line = ({ children, small = false }: { children: ReactNode; small?: boolean }) => (
-  <p className={`mt-[2cqw] font-bold leading-tight ${small ? 'text-[4.8cqw]' : 'text-[5.6cqw]'}`}>{children}</p>
+  <p className={`mt-[2cqw] font-bold leading-tight ${small ? 'text-[6cqw]' : 'text-[7cqw]'}`}>{children}</p>
 )
 
 function EventList({ events, showPlace = false, max = 5 }: { events: BuriedEvent[]; showPlace?: boolean; max?: number }) {
   return (
-    <ul className="mt-[3.5cqw] text-[4.4cqw]">
+    <ul className="mt-[3.5cqw] text-[5.5cqw]">
       {events.slice(0, max).map((e) => (
         <li key={e.id} className="flex justify-between gap-[2cqw] border-b py-[1cqw]" style={{ borderColor: `${MUTED}40` }}>
           <span className="truncate">{e.name}</span>
@@ -125,27 +120,38 @@ export function summaryStats(card: SummaryCard): [string, string][] {
  */
 export function CardFace({ card, year }: { card: Card; year: number }) {
   const fate = fateOf(card)
+  // The corners match the picture, except Jokers, which keep their red or black.
+  const colour = fate.value === undefined ? SUITS[fate.suit].colour : backgroundOf(card)
   return (
     <div className="relative h-full w-full" style={{ background: STOCK }}>
-      <CornerIndex fate={fate} className="top-[2.4cqw] left-[1.6cqw]" />
-      <CornerIndex fate={fate} className="right-[1.6cqw] bottom-[2.4cqw] rotate-180" />
-      <div className="@container absolute inset-x-[10.5cqw] inset-y-[3cqw]">
+      <CornerIndex fate={fate} colour={colour} className="top-[2.4cqw] left-0" />
+      <CornerIndex fate={fate} colour={colour} className="right-0 bottom-[2.4cqw] rotate-180" />
+      <div className="@container absolute inset-x-[15.75cqw] inset-y-0">
         <CardPicture card={card} year={year} />
       </div>
     </div>
   )
 }
 
-// Corner values shrink as they get longer, to stay inside the corner.
-const VALUE_SIZE = ['text-[6.5cqw]', 'text-[5cqw]', 'text-[3.6cqw]']
+// Corner values shrink as they get longer, to stay inside the side border.
+const VALUE_SIZE = ['text-[9cqw]', 'text-[7cqw]', 'text-[5cqw]']
 
-function CornerIndex({ fate, className }: { fate: Fate; className: string }) {
+/** The picture's background colour. */
+function backgroundOf(card: Card): string {
+  switch (card.key) {
+    case 'MOST_PLAYED_FACTION': return card.faction.hexCode
+    case 'EVENTS_WON': return BLOOD
+    default: return INK
+  }
+}
+
+function CornerIndex({ fate, colour, className }: { fate: Fate; colour: string; className: string }) {
   const suit = SUITS[fate.suit]
   const label = fate.value === undefined ? suit.name : `${fate.value} of ${suit.name}`
   return (
     <div
-      className={`absolute flex w-[7.5cqw] flex-col items-center gap-[0.6cqw] ${className}`}
-      style={{ color: suit.colour }}
+      className={`absolute flex w-[15.75cqw] flex-col items-center gap-[0.8cqw] ${className}`}
+      style={{ color: colour }}
       role="img"
       aria-label={label}
       title={label}
@@ -154,16 +160,32 @@ function CornerIndex({ fate, className }: { fate: Fate; className: string }) {
         {fate.value ?? 'J'}
       </span>
       {fate.value !== undefined ? (
-        cornerSuits(fate.suit).map((s) => <img key={s} src={SUIT_ICONS[s]} alt="" className="w-[6cqw]" />)
+        cornerSuits(fate.suit).map((s) => <SuitIcon key={s} suit={s} className="w-[8.5cqw]" />)
       ) : (
         // The Red Joker carries every suit; the Black Joker none.
-        <span className="flex flex-col items-center gap-[0.6cqw]">
+        <span className="flex flex-col items-center gap-[0.8cqw]">
           {cornerSuits(fate.suit).map((s) => (
-            <img key={s} src={SUIT_ICONS[s]} alt="" className="w-[4.5cqw]" />
+            <SuitIcon key={s} suit={s} className="w-[6.5cqw]" />
           ))}
         </span>
       )}
     </div>
+  )
+}
+
+/**
+ * A suit icon in the corner's colour: the PNG is a single-colour shape on
+ * transparent, so it's used as a mask over currentColor rather than shown as is.
+ */
+function SuitIcon({ suit, className }: { suit: FateSuit; className: string }) {
+  const src = SUIT_ICONS[suit]
+  return (
+    <span
+      aria-hidden
+      data-suit={suit}
+      className={`block aspect-[388/345] bg-current ${className}`}
+      style={{ mask: `url(${src}) center / contain no-repeat`, WebkitMask: `url(${src}) center / contain no-repeat` }}
+    />
   )
 }
 
@@ -188,7 +210,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
     case 'MOST_PLAYED_FACTION': {
       const fg = textOn(card.faction.hexCode)
       return (
-        <Face bg={card.faction.hexCode} fg={fg} accent={fg}>
+        <Face bg={backgroundOf(card)} fg={fg}>
           <Eyebrow color={fg}>Your faction</Eyebrow>
           <Big size="text-[14cqw]">{card.faction.name}</Big>
           <Line>
@@ -205,7 +227,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
         <Face>
           <Eyebrow>Spread your bets</Eyebrow>
           <Big size="text-[16cqw]">{card.factions.length} factions</Big>
-          <ul className="mt-[4cqw] space-y-[1.8cqw] text-[4.2cqw]">
+          <ul className="mt-[4cqw] space-y-[1.8cqw] text-[5.2cqw]">
             {card.factions.slice(0, 6).map((f) => (
               <li key={f.faction.code} className="flex items-center gap-[2cqw]">
                 <span className="w-[32%] truncate font-bold">{f.faction.name}</span>
@@ -222,7 +244,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
             ))}
           </ul>
           {card.factions.some((f) => f.factionRank !== undefined) && (
-            <p className="mt-[3cqw] text-[3.6cqw]" style={{ color: MUTED }}>
+            <p className="mt-[3cqw] text-[4.5cqw]" style={{ color: MUTED }}>
               # = your rank in that faction's Best-of ranking.
             </p>
           )}
@@ -264,7 +286,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case 'EVENTS_WON':
       return (
-        <Face bg={BLOOD}>
+        <Face bg={backgroundOf(card)}>
           <Eyebrow color={GOLD}>Undefeated? Close enough.</Eyebrow>
           <Big>{card.events.length}</Big>
           <Line>{card.events.length === 1 ? 'event won.' : 'events won.'}</Line>
@@ -282,30 +304,15 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
         </Face>
       )
 
-    case 'PAINTING': {
-      const photo = card.awards.find((a) => a.paintingImageKey)
+    // Just the count: each placing follows on its own card, with its photo.
+    case 'PAINTING':
       return (
         <Face>
           <Eyebrow>Brush with greatness</Eyebrow>
-          {photo && (
-            <img
-              src={`${ASSETS_URL}/${photo.paintingImageKey}-w800.webp`}
-              alt={photo.model ?? `${photo.category} at ${photo.event.name}`}
-              className="mb-[3cqw] max-h-[42cqw] self-start rounded-[2cqw] object-cover"
-            />
-          )}
-          <Big size={photo ? 'text-[13cqw]' : 'text-[24cqw]'}>{card.awards.length}</Big>
+          <Big>{card.awards.length}</Big>
           <Line>{card.awards.length === 1 ? 'painting award.' : 'painting awards.'}</Line>
-          <ul className="mt-[2cqw] text-[4cqw]" style={{ color: MUTED }}>
-            {card.awards.slice(0, 3).map((a, i) => (
-              <li key={i} className="truncate">
-                {toOrdinal(a.position)} {a.category} · {a.event.name}
-              </li>
-            ))}
-          </ul>
         </Face>
       )
-    }
 
     case 'PAINTING_AWARD': {
       const { award } = card
@@ -350,14 +357,14 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case 'SUMMARY':
       return (
-        <Face accent={card.topFaction?.hexCode ?? GOLD}>
+        <Face>
           <Eyebrow>
             {card.playerName}'s {year}
           </Eyebrow>
           <dl data-stat className="mt-[2cqw] grid grid-cols-2 gap-x-[4cqw] gap-y-[4cqw]">
             {summaryStats(card).map(([label, value]) => (
               <div key={label} className="flex flex-col-reverse">
-                <dt className="text-[4.4cqw]" style={{ color: MUTED }}>
+                <dt className="text-[5.5cqw]" style={{ color: MUTED }}>
                   {label}
                 </dt>
                 <dd className="text-[11cqw] leading-none font-black">{value}</dd>
@@ -365,7 +372,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
             ))}
           </dl>
           {card.topFaction && (
-            <p className="mt-[5cqw] flex items-center gap-[2cqw] text-[5cqw] font-bold">
+            <p className="mt-[5cqw] flex items-center gap-[2cqw] text-[6.2cqw] font-bold">
               <span className="inline-block size-[4cqw] rounded-full" style={{ background: card.topFaction.hexCode }} />
               {card.topFaction.name}
             </p>
@@ -375,7 +382,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
   }
 }
 
-/** Short label per card, for aria and share text. */
+/** Short label per card, for aria and page titles. */
 export function cardTitle(card: Card): string {
   switch (card.key) {
     case 'INTRO': return 'My year in games'

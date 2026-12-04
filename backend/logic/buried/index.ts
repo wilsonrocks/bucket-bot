@@ -1,20 +1,12 @@
 import { sql, type Kysely } from "kysely";
 import type { DB } from "kysely-codegen";
-import { getAsset, putAsset } from "../assets-s3";
 import { edition2026 } from "./2026";
-import type { BuriedEdition, BuriedImageIO, BuriedWindow } from "./types";
+import type { BuriedEdition, BuriedWindow } from "./types";
 
 /** Every year with a generator. A year without an entry can't be generated. */
 export const EDITIONS: Record<number, BuriedEdition> = {
   2026: edition2026,
 };
-
-/** S3-backed image IO; keys are relative to the `media/` prefix VITE_ASSETS_URL points at. */
-export const s3ImageIO = (cardBackImageKey: string | null): BuriedImageIO => ({
-  cardBackImageKey,
-  loadAsset: (key) => getAsset(`media/${key}`),
-  storeAsset: (key, png) => putAsset(`media/${key}`, png, "image/png"),
-});
 
 export interface GenerateResult {
   players: number;
@@ -30,7 +22,7 @@ export interface GenerateResult {
 export async function generateBuried(
   db: Kysely<DB>,
   year: number,
-  opts: { images?: (cardBackImageKey: string | null) => BuriedImageIO; window?: BuriedWindow } = {},
+  opts: { window?: BuriedWindow } = {},
 ): Promise<GenerateResult> {
   const edition = EDITIONS[year];
   if (!edition) throw new Error(`No Buried generator for ${year}`);
@@ -38,13 +30,12 @@ export async function generateBuried(
   const row = await db
     .selectFrom("buried_year")
     .where("year", "=", year)
-    .select([sql<string>`to_char(cutoff_date, 'YYYY-MM-DD')`.as("cutoff"), "card_back_image_key"])
+    .select(sql<string>`to_char(cutoff_date, 'YYYY-MM-DD')`.as("cutoff"))
     .executeTakeFirst();
   if (!row) throw new Error(`buried_year ${year} does not exist`);
 
   const window = opts.window ?? { start: `${year}-01-01`, end: row.cutoff };
-  const images = opts.images?.(row.card_back_image_key);
-  const decks = await edition.generate(db, { year, window, ...(images ? { images } : {}) });
+  const decks = await edition.generate(db, { year, window });
 
   return db.transaction().execute(async (trx) => {
     if (decks.length > 0) {
@@ -55,13 +46,11 @@ export async function generateBuried(
             player_id: d.playerId,
             year,
             cards: JSON.stringify(d.cards),
-            summary_image_key: d.summaryImageKey,
           })),
         )
         .onConflict((oc) =>
           oc.columns(["player_id", "year"]).doUpdateSet((eb) => ({
             cards: eb.ref("excluded.cards"),
-            summary_image_key: eb.ref("excluded.summary_image_key"),
             generated_at: sql<Date>`CURRENT_TIMESTAMP`,
           })),
         )
@@ -83,9 +72,9 @@ export async function generateBuried(
 }
 
 /**
- * Generation renders ~10 images per player, which outlasts a proxied HTTP
- * request, so the admin route starts it in the background and polls. One
- * process runs the API, so in-memory state is enough.
+ * The admin route starts generation in the background and polls, so a slow
+ * run can't outlast a proxied HTTP request. One process runs the API, so
+ * in-memory state is enough.
  */
 export type GenerationStatus =
   | { state: "idle" }

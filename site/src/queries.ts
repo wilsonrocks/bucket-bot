@@ -1346,16 +1346,13 @@ export const fetchBuried = createServerFn()
       .select([
         'player.name as playerName',
         'buried_player.cards',
-        'buried_player.summary_image_key as summaryImageKey',
         'buried_year.card_back_image_key as cardBackImageKey',
       ])
       .executeTakeFirst()
     if (!row) return null
     const cards = parse(row.cards)
     if (cards.length === 0) return null
-    // SITE_URL is http://localhost:3001 locally, so shared links point at the site you're on.
-    const siteUrl = process.env.SITE_URL || 'https://malifaux.uk'
-    return { ...row, cards, url: `${siteUrl}/player/${playerId}/buried/${year}` }
+    return { ...row, cards }
   })
 
 /** Years with a published Buried deck for this player, newest first. */

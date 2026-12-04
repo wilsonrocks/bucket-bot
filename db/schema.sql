@@ -1,5 +1,5 @@
 
-\restrict CsNXcPJzASrRcmWBdVEmegjmdmEnn6K3bgPG6eYMNsU5fFyqTMKDJZEkEAwZIik
+\restrict S1ZZdw85v6vmtW1RmFOnqM8BfVQImN8lr5aXe6sPcfFZ16jbeDUodvF06uLOsP8
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -45,7 +45,6 @@ CREATE TABLE public.buried_player (
     player_id integer NOT NULL,
     year integer NOT NULL,
     cards jsonb NOT NULL,
-    summary_image_key text,
     generated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     dm_sent_at timestamp without time zone,
     CONSTRAINT buried_player_cards_check CHECK ((jsonb_typeof(cards) = 'array'::text))
@@ -833,5 +832,5 @@ ALTER TABLE ONLY public.upcoming_event
 ALTER TABLE ONLY public.venue
     ADD CONSTRAINT venue_region_id_fkey FOREIGN KEY (region_id) REFERENCES public.region(id);
 
-\unrestrict CsNXcPJzASrRcmWBdVEmegjmdmEnn6K3bgPG6eYMNsU5fFyqTMKDJZEkEAwZIik
+\unrestrict S1ZZdw85v6vmtW1RmFOnqM8BfVQImN8lr5aXe6sPcfFZ16jbeDUodvF06uLOsP8
 

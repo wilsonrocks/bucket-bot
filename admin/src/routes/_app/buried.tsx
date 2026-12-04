@@ -103,8 +103,8 @@ function BuriedYearPanel({ year }: { year: GetBuriedYears200Item }) {
               enableCrop={false}
             />
             <Text size="xs" c="dimmed" mt={4}>
-              Shown face-down before the first flip, and in the corner of every
-              share image. Regenerate after changing it.
+              Shown face-down before the first flip, and as the link preview
+              image when a deck is shared.
             </Text>
           </div>
 
@@ -224,8 +224,7 @@ function GenerationStatus({ year }: { year: GetBuriedYears200Item }) {
   if (g.state === 'running')
     return (
       <Alert color="blue">
-        Generating since {new Date(g.startedAt!).toLocaleTimeString()} — this
-        renders ~10 images per player and takes a few minutes.
+        Generating since {new Date(g.startedAt!).toLocaleTimeString()}…
       </Alert>
     )
   if (g.state === 'failed')

@@ -17,7 +17,7 @@ export const CardKey = {
   EVENTS_WON: "EVENTS_WON",
   RANKING: "RANKING",
   PAINTING: "PAINTING",
-  /** One per painting placing; a deck can hold several, each before the PAINTING overview. */
+  /** One per painting placing; a deck can hold several, after the PAINTING count when there's more than one. */
   PAINTING_AWARD: "PAINTING_AWARD",
   ORGANISED: "ORGANISED",
   ACHIEVEMENTS: "ACHIEVEMENTS",
@@ -42,10 +42,7 @@ const eventSchema = z.object({
 });
 export type BuriedEvent = z.infer<typeof eventSchema>;
 
-const base = { imageKey: z.string().optional() };
-
 export const introCard = z.object({
-  ...base,
   key: z.literal(CardKey.INTRO),
   playerName: z.string(),
   eventsPlayed: z.number(),
@@ -55,7 +52,6 @@ export const introCard = z.object({
 });
 
 export const mostPlayedFactionCard = z.object({
-  ...base,
   key: z.literal(CardKey.MOST_PLAYED_FACTION),
   faction: factionSchema,
   events: z.number(),
@@ -64,7 +60,6 @@ export const mostPlayedFactionCard = z.object({
 });
 
 export const factionsCard = z.object({
-  ...base,
   key: z.literal(CardKey.FACTIONS),
   factions: z.array(
     z.object({
@@ -78,32 +73,27 @@ export const factionsCard = z.object({
 });
 
 export const venuesCard = z.object({
-  ...base,
   key: z.literal(CardKey.VENUES),
   venues: z.array(z.object({ name: z.string(), town: z.string(), events: z.number() })),
   regions: z.number(),
 });
 
 export const biggestEventCard = z.object({
-  ...base,
   key: z.literal(CardKey.BIGGEST_EVENT),
   event: eventSchema,
 });
 
 export const podiumsCard = z.object({
-  ...base,
   key: z.literal(CardKey.PODIUMS),
   events: z.array(eventSchema),
 });
 
 export const eventsWonCard = z.object({
-  ...base,
   key: z.literal(CardKey.EVENTS_WON),
   events: z.array(eventSchema),
 });
 
 export const rankingCard = z.object({
-  ...base,
   key: z.literal(CardKey.RANKING),
   finalRank: z.number(),
   bestRank: z.number(),
@@ -122,26 +112,22 @@ const paintingAwardSchema = z.object({
 export type PaintingAward = z.infer<typeof paintingAwardSchema>;
 
 export const paintingCard = z.object({
-  ...base,
   key: z.literal(CardKey.PAINTING),
   awards: z.array(paintingAwardSchema),
 });
 
 export const paintingAwardCard = z.object({
-  ...base,
   key: z.literal(CardKey.PAINTING_AWARD),
   award: paintingAwardSchema,
 });
 
 export const organisedCard = z.object({
-  ...base,
   key: z.literal(CardKey.ORGANISED),
   events: z.array(eventSchema),
   playersHosted: z.number(),
 });
 
 export const achievementsCard = z.object({
-  ...base,
   key: z.literal(CardKey.ACHIEVEMENTS),
   achievements: z.array(
     z.object({ id: z.string(), name: z.string(), achievementImageKey: z.string().optional() }),
@@ -149,7 +135,6 @@ export const achievementsCard = z.object({
 });
 
 export const summaryCard = z.object({
-  ...base,
   key: z.literal(CardKey.SUMMARY),
   playerName: z.string(),
   eventsPlayed: z.number(),

@@ -29,21 +29,19 @@ export const Route = createFileRoute('/player_/$id/buried/$year')({
   },
   head: ({ loaderData, params, match }) => {
     if (!loaderData) return {}
-    const { playerName, cards, summaryImageKey } = loaderData
+    const { playerName, cards, cardBackImageKey } = loaderData
     const edition = buriedEdition(params.year)
     const path = `/player/${params.id}/buried/${params.year}`
     const shared = cards[indexOfCard(cards, match.search.card)]
 
-    const sharedImage = shared?.imageKey ? `${ASSETS_URL}/${shared.imageKey}` : undefined
-    const summaryImage = summaryImageKey ? `${ASSETS_URL}/${summaryImageKey}` : undefined
     const title = `${playerName}'s Malifaux Buried ${params.year} — ${SITE_NAME}`
 
     return seo({
       title: shared && edition ? `${edition.cardTitle(shared)} — ${title}` : title,
       description: `${playerName}'s ${params.year} in UK Malifaux: events, factions, podiums and painting, shuffled into a deck of cards.`,
       path,
-      image: sharedImage ?? summaryImage,
-      imageShape: sharedImage ? 'portrait' : 'wide',
+      // Every upload gets a 1200x630 -ogp.jpg crop; without a card back it's the site logo.
+      image: cardBackImageKey ? `${ASSETS_URL}/${cardBackImageKey}-ogp.jpg` : undefined,
       type: 'profile',
       ...(shared ? { sharePath: `${path}?card=${match.search.card}` } : {}),
     })
@@ -52,7 +50,7 @@ export const Route = createFileRoute('/player_/$id/buried/$year')({
 })
 
 function RouteComponent() {
-  const { playerName, cards, cardBackImageKey, url } = Route.useLoaderData()
+  const { playerName, cards, cardBackImageKey } = Route.useLoaderData()
   const { id, year } = Route.useParams()
   const { card } = Route.useSearch()
   const navigate = Route.useNavigate()
@@ -81,7 +79,6 @@ function RouteComponent() {
         cards={cards}
         year={year}
         playerName={playerName}
-        url={url}
         cardBackImageKey={cardBackImageKey}
         activeIndex={indexOfCard(cards, card)}
         onChange={onChange}

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
-import { ShareButton, ShareImageButton, shareFileName } from '#/components/share-button'
 import { useMediaQuery } from '#/helpers/use-media-query'
 
 /**
@@ -12,7 +11,7 @@ import { useMediaQuery } from '#/helpers/use-media-query'
  * On mobile there's no room for two piles, so it's a swipeable slideshow.
  *
  * The face-up card is mirrored in the URL (?card=N, its 1-based place in the deck) so any card can be
- * deep-linked and gets its own share preview.
+ * deep-linked.
  */
 
 const ASSETS_URL = import.meta.env.VITE_ASSETS_URL
@@ -23,15 +22,12 @@ const MAX_PILE_LAYERS = 4
 export interface DeckCard {
   /** The card's kind, which may repeat within a deck. */
   key: string
-  imageKey?: string
 }
 
 export interface DeckProps<C extends DeckCard> {
   cards: C[]
   year: number
   playerName: string
-  /** Absolute URL of this deck. */
-  url: string
   cardBackImageKey: string | null
   /** Index of the face-up card in `cards`; -1 (or anything out of range) is the card back. */
   activeIndex: number
@@ -53,9 +49,8 @@ interface Move {
 }
 
 export function Deck<C extends DeckCard>(props: DeckProps<C>) {
-  const { cards, year, playerName, url, activeIndex, onChange, cardTitle } = props
+  const { cards, activeIndex, onChange } = props
   const index = activeIndex >= 0 && activeIndex < cards.length ? activeIndex : -1
-  const card = index >= 0 ? cards[index] : undefined
 
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -93,9 +88,6 @@ export function Deck<C extends DeckCard>(props: DeckProps<C>) {
     return () => window.removeEventListener('keydown', onKey)
   }, [go, index])
 
-  const deckUrl = (i?: number) => (i !== undefined ? `${url}?card=${i + 1}` : url)
-  const imageUrl = card?.imageKey ? `${ASSETS_URL}/${card.imageKey}` : undefined
-
   return (
     <div
       className={`mx-auto flex w-full flex-col items-center gap-3 ${
@@ -127,28 +119,6 @@ export function Deck<C extends DeckCard>(props: DeckProps<C>) {
         >
           <ChevronLeft size={18} aria-hidden />
         </button>
-
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {card ? (
-            <>
-              {imageUrl && (
-                <ShareImageButton
-                  imageUrl={imageUrl}
-                  fileName={shareFileName(playerName, 'malifaux buried', year, index + 1, card.key)}
-                  title={`${cardTitle(card)} — my Malifaux Buried ${year}`}
-                />
-              )}
-              <ShareButton
-                url={deckUrl(index)}
-                title={`${playerName}'s Malifaux Buried ${year}`}
-                text={`${cardTitle(card)} — my Malifaux Buried ${year}`}
-                label="Share link"
-              />
-            </>
-          ) : (
-            <ShareButton url={deckUrl()} title={`${playerName}'s Malifaux Buried ${year}`} text={`My Malifaux Buried ${year}`} label="Share link" />
-          )}
-        </div>
 
         {index === cards.length - 1 ? (
           <button

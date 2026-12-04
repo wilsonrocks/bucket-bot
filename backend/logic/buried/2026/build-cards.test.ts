@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { buildAllDecks, buildCards, percentileOf, type CardData } from "./build-cards";
+import { buildAllDecks, buildCards, percentileOf } from "./build-cards";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { CardKey, cardSchema } from "./cards";
+import { CardKey, cardSchema, type Card } from "./cards";
 import type { ResultRow, YearData } from "./queries";
 
 const RES = { code: "RESSERS", name: "Resurrectionists", hexCode: "#469a44" };
@@ -35,9 +35,9 @@ const emptyInputs = {
   percentile: 0,
 };
 
-const keys = (cards: CardData[]) => cards.map((c) => c.key);
-const find = <K extends CardData["key"]>(cards: CardData[], key: K) =>
-  cards.find((c): c is Extract<CardData, { key: K }> => c.key === key);
+const keys = (cards: Card[]) => cards.map((c) => c.key);
+const find = <K extends Card["key"]>(cards: Card[], key: K) =>
+  cards.find((c): c is Extract<Card, { key: K }> => c.key === key);
 
 describe("percentileOf", () => {
   test("counts players with strictly fewer events", () => {
@@ -131,21 +131,29 @@ describe("buildCards", () => {
       paintings: [{ playerId: 1, eventId: 1, eventName: "E", category: "Best Painted", position: 1, model: null, imageKey: null }],
       achievements: [{ playerId: 1, id: "FIRST_BLOOD", name: "First Blood", imageKey: null }],
     });
-    expect(find(cards, "PAINTING")!.awards[0]).toEqual({ event: { id: 1, name: "E" }, category: "Best Painted", position: 1 });
     expect(find(cards, "PAINTING_AWARD")!.award).toEqual({ event: { id: 1, name: "E" }, category: "Best Painted", position: 1 });
     expect(find(cards, "ACHIEVEMENTS")!.achievements[0]).toEqual({ id: "FIRST_BLOOD", name: "First Blood" });
   });
 
-  test("a card for each painting placing, in order, then the overview", () => {
+  test("several painting placings: the count, then a card for each placing in order", () => {
     const painting = (position: number, eventName: string) => ({
       playerId: 1, eventId: position, eventName, category: "Best Painted", position, model: null, imageKey: null,
     });
     const cards = buildCards({ ...emptyInputs, paintings: [painting(1, "A"), painting(2, "B"), painting(3, "C")] });
-    const awards = cards.filter((c): c is Extract<CardData, { key: "PAINTING_AWARD" }> => c.key === "PAINTING_AWARD");
+    const awards = cards.filter((c): c is Extract<Card, { key: "PAINTING_AWARD" }> => c.key === "PAINTING_AWARD");
     expect(awards.map((c) => [c.award.event.name, c.award.position])).toEqual([["A", 1], ["B", 2], ["C", 3]]);
-    const firstAward = keys(cards).indexOf("PAINTING_AWARD");
-    expect(keys(cards).slice(firstAward, firstAward + 4)).toEqual(["PAINTING_AWARD", "PAINTING_AWARD", "PAINTING_AWARD", "PAINTING"]);
+    const first = keys(cards).indexOf("PAINTING");
+    expect(keys(cards).slice(first, first + 4)).toEqual(["PAINTING", "PAINTING_AWARD", "PAINTING_AWARD", "PAINTING_AWARD"]);
     expect(find(cards, "PAINTING")!.awards).toHaveLength(3);
+  });
+
+  test("a single painting placing has no count card", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      paintings: [{ playerId: 1, eventId: 1, eventName: "E", category: "Best Painted", position: 1, model: null, imageKey: null }],
+    });
+    expect(keys(cards)).toContain("PAINTING_AWARD");
+    expect(keys(cards)).not.toContain("PAINTING");
   });
 
   test("no painting cards without placings", () => {
@@ -158,11 +166,14 @@ describe("buildCards", () => {
       ...emptyInputs,
       results: [result({ place: 1 }), result({ place: 2, faction: GLD, venue: null }), result({ place: null })],
       rankings: [{ playerId: 1, rank: 3, date: "2026-05-01", totalPlayers: 40 }],
-      paintings: [{ playerId: 1, eventId: 1, eventName: "E", category: "Best Painted", position: 1, model: "Seamus", imageKey: "painting/abc" }],
+      paintings: [
+        { playerId: 1, eventId: 1, eventName: "E", category: "Best Painted", position: 1, model: "Seamus", imageKey: "painting/abc" },
+        { playerId: 1, eventId: 2, eventName: "F", category: "Best Crew", position: 2, model: null, imageKey: null },
+      ],
       organised: [{ playerId: 1, eventId: 1, eventName: "E", date: "2026-02-01", players: 12 }],
       achievements: [{ playerId: 1, id: "X", name: "X", imageKey: "achievement/x" }],
     });
-    expect(cards).toHaveLength(13);
+    expect(cards).toHaveLength(14);
     for (const card of cards) expect(cardSchema.safeParse(card).success, card.key).toBe(true);
   });
 });
@@ -183,7 +194,7 @@ describe("buildAllDecks", () => {
       achievements: [],
     };
     const decks = buildAllDecks(data);
-    const intro = (id: number) => decks.get(id)!.find((c) => c.key === "INTRO") as Extract<CardData, { key: "INTRO" }>;
+    const intro = (id: number) => decks.get(id)!.find((c) => c.key === "INTRO") as Extract<Card, { key: "INTRO" }>;
     expect(intro(1).percentile).toBe(50);
     expect(intro(2).percentile).toBe(0);
     expect(intro(3).eventsPlayed).toBe(0);

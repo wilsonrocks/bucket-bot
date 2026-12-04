@@ -7,17 +7,9 @@ export interface BuriedWindow {
   end: string;
 }
 
-export interface BuriedImageIO {
-  cardBackImageKey: string | null;
-  /** Keys are relative to the assets `media/` prefix. */
-  loadAsset: (key: string) => Promise<Buffer | null>;
-  storeAsset: (key: string, png: Buffer) => Promise<void>;
-}
-
 export interface GeneratedDeck {
   playerId: number;
   cards: object[];
-  summaryImageKey: string | null;
 }
 
 /**
@@ -30,8 +22,6 @@ export interface BuriedEdition {
     opts: {
       year: number;
       window: BuriedWindow;
-      /** Omit to skip rendering share images (tests, dry runs). */
-      images?: BuriedImageIO;
     },
   ): Promise<GeneratedDeck[]>;
 }

@@ -69,7 +69,7 @@ const GUARDS: { [K in CardKey]: (c: Obj) => boolean } = {
 const isKey = (k: unknown): k is CardKey => isStr(k) && Object.hasOwn(GUARDS, k)
 
 export function parseCard(raw: unknown): Card | null {
-  if (!isObj(raw) || !isKey(raw.key) || !optional(raw.imageKey, isStr)) return null
+  if (!isObj(raw) || !isKey(raw.key)) return null
   try {
     return GUARDS[raw.key](raw) ? (raw as unknown as Card) : null
   } catch {

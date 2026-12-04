@@ -38,7 +38,6 @@ describe('parseCard', () => {
     ['missing field', { key: 'INTRO', playerName: 'A', eventsPlayed: 1, gamesPlayed: 3 }],
     ['wrong type', { ...intro, eventsPlayed: '1' }],
     ['NaN', { ...intro, percentile: NaN }],
-    ['non-string imageKey', { ...intro, imageKey: 5 }],
     ['bad hex code', { key: 'MOST_PLAYED_FACTION', faction: { code: 'X', name: 'X', hexCode: 'red' }, events: 1, share: 1 }],
     ['empty list', { key: 'EVENTS_WON', events: [] }],
     ['bad list entry', { key: 'PODIUMS', events: [{ id: 1, name: 'E', date: '2026-01-01' }] }],

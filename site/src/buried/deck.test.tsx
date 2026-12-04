@@ -36,7 +36,6 @@ function Harness({ initial }: { initial?: string }) {
         cards={cards}
         year={2026}
         playerName="Alice Example"
-        url="https://malifaux.uk/player/1/buried/2026"
         cardBackImageKey={null}
         activeIndex={index}
         onChange={setIndex}
@@ -89,7 +88,7 @@ describe('Deck on mobile (slideshow)', () => {
     fireEvent.pointerDown(card, { clientX: 300 })
     fireEvent.pointerUp(card, { clientX: 100 })
     fireEvent.click(screen.getAllByRole('button', { name: 'Next card' })[0]!)
-    expect(current()).toBe('PAINTING_AWARD')
+    expect(current()).toBe('PAINTING')
     const place = Number(screen.getByTestId('place').textContent)
     fireEvent.click(screen.getAllByRole('button', { name: 'Next card' })[0]!)
     expect(current()).toBe('PAINTING_AWARD')
@@ -102,10 +101,9 @@ describe('Deck on mobile (slideshow)', () => {
     expect(current()).toBe('BACK')
   })
 
-  test('deep links open on that card, with a share button', () => {
+  test('deep links open on that card', () => {
     render(<Harness initial="EVENTS_WON" />)
     expect(screen.getByText('event won.')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Share link' })).toBeTruthy()
   })
 })
 
@@ -205,6 +203,7 @@ describe('CardFace', () => {
     const corners = getAllByRole('img', { name: 'Red Joker' })
     expect(corners).toHaveLength(2)
     expect(corners[0]!.textContent).toBe('J')
-    expect(corners[0]!.querySelectorAll('img')).toHaveLength(4)
+    const suits = [...corners[0]!.querySelectorAll<HTMLElement>('[data-suit]')].map((el) => el.dataset.suit)
+    expect(suits).toEqual(['RAMS', 'CROWS', 'MASKS', 'TOMES'])
   })
 })

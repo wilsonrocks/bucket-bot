@@ -16,8 +16,6 @@ CREATE TABLE buried_player (
   player_id integer NOT NULL REFERENCES player(id) ON DELETE CASCADE,
   year integer NOT NULL REFERENCES buried_year(year) ON DELETE CASCADE,
   cards jsonb NOT NULL CHECK (jsonb_typeof(cards) = 'array'),
-  -- 1200x630 link-preview image.
-  summary_image_key text,
   generated_at timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
   dm_sent_at timestamp without time zone,
   PRIMARY KEY (player_id, year)
