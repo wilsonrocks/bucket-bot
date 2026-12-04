@@ -376,7 +376,13 @@ function CardBack({ year, playerName, imageKey }: { year: number; playerName: st
           Malifaux Buried
         </p>
         <p className="text-[5cqw] font-bold">{year}</p>
-        <p className="text-[4.4cqw] opacity-80">{playerName}'s year, face down. Flip to begin.</p>
+        <p className="text-[4.4cqw]">
+          <span className="opacity-80">{playerName}, </span>
+          <s className="buried-strike opacity-80">Wrapped</s>{' '}
+          <span className="buried-reveal font-bold" style={{ color: '#c9a227' }}>
+            Buried
+          </span>
+        </p>
       </div>
     </div>
   )
