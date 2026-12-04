@@ -373,7 +373,7 @@ function CardBack({ year, playerName, imageKey }: { year: number; playerName: st
           </span>
         )}
         <p className="font-serif text-[7cqw] font-bold tracking-[0.18em] uppercase" style={{ color: '#c9a227' }}>
-          Malifaux Buried
+          UK Malifaux
         </p>
         <p className="text-[5cqw] font-bold">{year}</p>
         <p className="text-[4.4cqw]">
