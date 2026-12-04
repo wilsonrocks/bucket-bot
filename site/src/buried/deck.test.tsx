@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import fixture from './2026/fixture.json'
-import { CardFace, cardTitle } from './2026/card-face'
+import { CardFace, cardTitle, factionGradient, MEDALS } from './2026/card-face'
 import type { Card } from './2026/cards'
 import { parseCards } from './2026/parse-cards'
 import { Deck, indexOfCard } from './deck'
@@ -198,6 +198,25 @@ describe('CardFace', () => {
     expect(Math.min(...words) - delayOf(number)).toBeGreaterThan(words[1]! - words[0]!)
   })
 
+  test('the factions card blends every faction played, equally, under a tint', () => {
+    expect(factionGradient(['#0089c8', '#c8102e', '#3a7d44'])).toBe(
+      'linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.5)), linear-gradient(160deg, #0089c8, #c8102e, #3a7d44)',
+    )
+    // A gradient needs two stops, so one faction is repeated.
+    expect(factionGradient(['#0089c8'])).toContain('linear-gradient(160deg, #0089c8, #0089c8)')
+  })
+
+  test('podium places are gold, silver and bronze', () => {
+    const podiums: Card = {
+      key: 'PODIUMS',
+      events: [1, 2, 3].map((place) => ({ id: place, name: `E${place}`, date: '2026-01-01', players: 10, place })),
+    }
+    render(<CardFace card={podiums} year={2026} />)
+    for (const [place, label] of [[1, '1st'], [2, '2nd'], [3, '3rd']] as const) {
+      expect(screen.getByText(label).style.color).toBe(toRgb(MEDALS[place]!))
+    }
+  })
+
   test('the summary is the Red Joker', () => {
     const { getAllByRole } = render(<CardFace card={cards.find((c) => c.key === 'SUMMARY') as Card} year={2026} />)
     const corners = getAllByRole('img', { name: 'Red Joker' })
@@ -207,3 +226,9 @@ describe('CardFace', () => {
     expect(suits).toEqual(['RAMS', 'CROWS', 'MASKS', 'TOMES'])
   })
 })
+
+/** jsdom reports colours as rgb(). */
+function toRgb(hex: string) {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`
+}

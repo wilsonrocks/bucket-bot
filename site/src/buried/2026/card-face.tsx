@@ -16,6 +16,8 @@ const BONE = '#f1e9d8'
 const GOLD = '#c9a227'
 const MUTED = '#a89f8e'
 const BLOOD = '#9e1b1b'
+/** Medal colours for 1st, 2nd and 3rd. */
+export const MEDALS: Record<number, string> = { 1: GOLD, 2: '#c4c8cf', 3: '#cd7f32' }
 
 const ASSETS_URL = import.meta.env.VITE_ASSETS_URL
 
@@ -86,7 +88,7 @@ function EventList({ events, showPlace = false, max = 5 }: { events: BuriedEvent
       {events.slice(0, max).map((e) => (
         <li key={e.id} className="flex justify-between gap-[2cqw] border-b py-[1cqw]" style={{ borderColor: `${MUTED}40` }}>
           <span className="truncate">{e.name}</span>
-          <span className="shrink-0 font-bold" style={{ color: GOLD }}>
+          <span className="shrink-0 font-bold" style={{ color: (showPlace && e.place !== undefined && MEDALS[e.place]) || GOLD }}>
             {showPlace && e.place !== undefined ? toOrdinal(e.place) : `${e.players} players`}
           </span>
         </li>
@@ -136,7 +138,16 @@ export function CardFace({ card, year }: { card: Card; year: number }) {
 // Corner values shrink as they get longer, to stay inside the side border.
 const VALUE_SIZE = ['text-[9cqw]', 'text-[7cqw]', 'text-[5cqw]']
 
-/** The picture's background colour. */
+/**
+ * Every faction played, evenly spaced (however often each was played), under
+ * a dark tint so the writing and the faction bars stay readable on top.
+ */
+export function factionGradient(colours: string[]): string {
+  const stops = colours.length === 1 ? [colours[0], colours[0]] : colours
+  return `linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.5)), linear-gradient(160deg, ${stops.join(', ')})`
+}
+
+/** The picture's solid background colour, which the corners match. */
 function backgroundOf(card: Card): string {
   switch (card.key) {
     case 'MOST_PLAYED_FACTION': return card.faction.hexCode
@@ -224,7 +235,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
     case 'FACTIONS': {
       const max = Math.max(...card.factions.map((f) => f.events))
       return (
-        <Face>
+        <Face bg={factionGradient(card.factions.map((f) => f.faction.hexCode))}>
           <Eyebrow>Spread your bets</Eyebrow>
           <Big size="text-[16cqw]">{card.factions.length} factions</Big>
           <ul className="mt-[4cqw] space-y-[1.8cqw] text-[5.2cqw]">
