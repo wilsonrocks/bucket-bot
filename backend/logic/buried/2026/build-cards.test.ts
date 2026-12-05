@@ -100,6 +100,14 @@ describe("buildCards", () => {
     expect(find(both, "EVENTS_WON")!.events).toHaveLength(1);
   });
 
+  test("podiums card lists golds first and bronzes last", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      results: [result({ place: 3 }), result({ place: 1 }), result({ place: 2 }), result({ place: 3 }), result({ place: 1 })],
+    });
+    expect(find(cards, "PODIUMS")!.events.map((e) => e.place)).toEqual([1, 1, 2, 3, 3]);
+  });
+
   test("ranking: final is the last snapshot, best is the lowest rank", () => {
     const cards = buildCards({
       ...emptyInputs,

@@ -123,7 +123,9 @@ export function buildCards(input: PlayerInputs): Card[] {
 
   // Podiums only earns its own card when it says more than the wins card would.
   if (podiums.length > wins.length) {
-    cards.push({ key: "PODIUMS", events: podiums.map(toEvent) });
+    // Golds first, bronzes last; the sort is stable, so each medal keeps its date order.
+    const byMedal = [...podiums].sort((a, b) => a.place! - b.place!);
+    cards.push({ key: "PODIUMS", events: byMedal.map(toEvent) });
   }
 
   if (wins.length > 0) {

@@ -222,7 +222,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
       const fg = textOn(card.faction.hexCode)
       return (
         <Face bg={backgroundOf(card)} fg={fg}>
-          <Eyebrow color={fg}>Your faction</Eyebrow>
+          <Eyebrow color={fg}>Your main faction</Eyebrow>
           <Big size="text-[14cqw]">{card.faction.name}</Big>
           <Line>
             {plural(card.events, 'event')} — {Math.round(card.share * 100)}% of your year.
