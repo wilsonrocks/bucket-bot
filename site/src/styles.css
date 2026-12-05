@@ -88,13 +88,13 @@ body {
  */
 @keyframes buried-deal {
   0% {
-    transform: translate3d(0, 0, 0) rotateY(0deg);
+    transform: translate3d(var(--flight-from-x, 0px), var(--flight-from-y, 0px), 0) rotateY(0deg);
   }
   45% {
     transform: translate3d(calc(-45% - 1rem), -7%, 160px) rotateY(80deg) rotateZ(3deg);
   }
   100% {
-    transform: translate3d(calc(-100% - 2rem), 0, 0) rotateY(180deg);
+    transform: translate3d(calc(-100% - 2rem + var(--flight-to-x, 0px)), var(--flight-to-y, 0px), 0) rotateY(180deg);
   }
 }
 .buried-deal {

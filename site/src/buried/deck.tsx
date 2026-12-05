@@ -18,6 +18,18 @@ const ASSETS_URL = import.meta.env.VITE_ASSETS_URL
 const SWIPE_PX = 40
 /** Card backs drawn under the top of a pile, to give it some depth. */
 const MAX_PILE_LAYERS = 4
+/** How far each card under a pile's top sits down and to the right, in px. */
+const PILE_STEP = { x: 3, y: 4 }
+
+/**
+ * Where a pile's top card sits, given how many cards are under it. The bottom card stays put
+ * however big the pile is, so a shrinking pile settles down onto it rather than rising off it.
+ */
+function pileTop(beneath: number) {
+  const missing = MAX_PILE_LAYERS - Math.max(0, Math.min(beneath, MAX_PILE_LAYERS))
+  return { x: missing * PILE_STEP.x, y: missing * PILE_STEP.y }
+}
+const translate = ({ x, y }: { x: number; y: number }) => `translate(${x}px, ${y}px)`
 
 export interface DeckCard {
   /** The card's kind, which may repeat within a deck. */
@@ -176,7 +188,11 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
   // The flying card isn't on either pile until it lands.
   const drawCount = cards.length - 1 - index - (returning ? 1 : 0)
   const discardTop = dealing ? dealing.from : index
-  const flying = dealing ? cards[dealing.to] : returning ? cards[returning.from] : undefined
+  const flyingIndex = dealing ? dealing.to : returning ? returning.from : undefined
+  const flying = flyingIndex !== undefined ? cards[flyingIndex] : undefined
+  // The flight runs between where the card sits on top of each pile.
+  const flightFrom = pileTop(cards.length - 1 - (flyingIndex ?? 0))
+  const flightTo = pileTop(flyingIndex ?? 0)
 
   const back = <CardBack year={year} playerName={playerName} imageKey={cardBackImageKey} />
 
@@ -185,7 +201,7 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
       {/* Discard pile */}
       <div className="relative aspect-[4/5]">
         {discardTop >= 0 ? (
-          <>
+          <div className="absolute inset-0" style={{ transform: translate(pileTop(discardTop)) }}>
             <PileLayers count={discardTop} back={<div className="h-full w-full border border-black/10 bg-[#f4ecd8]" />} />
             <CardShape
               key={discardTop}
@@ -205,7 +221,7 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
                 className="absolute inset-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4"
               />
             )}
-          </>
+          </div>
         ) : (
           <EmptySlot>Flip a card to begin.</EmptySlot>
         )}
@@ -213,22 +229,25 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
 
       {/* Draw pile */}
       <div className="relative aspect-[4/5]">
-        <PileLayers count={drawCount - 1} back={back} />
         {drawCount > 0 ? (
-          <button
+          <div className="absolute inset-0" style={{ transform: translate(pileTop(drawCount - 1)) }}>
+            <PileLayers count={drawCount - 1} back={back} />
+            <button
             type="button"
             onClick={() => go(index + 1)}
             aria-label={index === -1 ? 'Flip the first card' : 'Flip the next card'}
             className="group absolute inset-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4"
           >
-            <CardShape className="shadow-xl transition-transform duration-200 group-hover:-translate-y-1 group-hover:rotate-[1deg]">
-              {back}
-            </CardShape>
-          </button>
+              <CardShape className="shadow-xl transition-transform duration-200 group-hover:-translate-y-1 group-hover:rotate-[1deg]">
+                {back}
+              </CardShape>
+            </button>
+          </div>
         ) : (
           <button
             type="button"
             onClick={restart}
+            style={{ transform: translate(pileTop(0)) }}
             className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
           >
             <RotateCcw size={28} aria-hidden />
@@ -246,6 +265,14 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
           key={move.id}
           aria-hidden
           onAnimationEnd={(e) => e.target === e.currentTarget && settle()}
+          style={
+            {
+              '--flight-from-x': `${flightFrom.x}px`,
+              '--flight-from-y': `${flightFrom.y}px`,
+              '--flight-to-x': `${flightTo.x}px`,
+              '--flight-to-y': `${flightTo.y}px`,
+            } as React.CSSProperties
+          }
           className={`pointer-events-none absolute top-0 right-0 aspect-[4/5] w-[calc(50%-1rem)] [transform-style:preserve-3d] ${
             dealing ? 'buried-deal' : 'buried-return'
           }`}
@@ -284,7 +311,9 @@ function PileLayers({ count, back }: { count: number; back: ReactNode }) {
 
 function EmptySlot({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-0 flex items-center justify-center rounded-2xl border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+    <div
+      style={{ transform: translate(pileTop(0)) }}
+      className="absolute inset-0 flex items-center justify-center rounded-2xl border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground">
       {children}
     </div>
   )

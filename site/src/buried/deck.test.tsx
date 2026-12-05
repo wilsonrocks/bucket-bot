@@ -168,6 +168,32 @@ describe('Deck on desktop (draw and discard piles)', () => {
     expect(back.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  test("the draw pile's bottom card stays put as the pile shrinks", () => {
+    const px = (el: Element) => {
+      const m = /translate\((-?\d+)px, (-?\d+)px\)/.exec((el as HTMLElement).style.transform)
+      return m ? [Number(m[1]), Number(m[2])] : [0, 0]
+    }
+    // The pile's offset, plus its bottom layer's (if it has any layers under the top card).
+    const bottomOfDrawPile = () => {
+      const pile = screen.getByRole('button', { name: /Flip the/ }).parentElement!
+      const bottom = pile.firstElementChild!
+      const [x, y] = px(pile)
+      const [lx, ly] = bottom.tagName === 'BUTTON' ? [0, 0] : px(bottom)
+      return [x + lx, y + ly]
+    }
+
+    render(<Harness />)
+    const full = bottomOfDrawPile()
+    cleanup()
+    render(<Harness initial={cards[cards.length - 3]!.key} />)
+    expect(screen.getByText('2 to flip')).toBeTruthy()
+    expect(bottomOfDrawPile()).toEqual(full)
+    cleanup()
+    render(<Harness initial={cards[cards.length - 2]!.key} />)
+    expect(screen.getByText('1 to flip')).toBeTruthy()
+    expect(bottomOfDrawPile()).toEqual(full)
+  })
+
   test('reduced motion skips the flight', () => {
     screenIs('desktop', { reducedMotion: true })
     const { container } = render(<Harness />)
