@@ -113,7 +113,6 @@ describe('Deck on desktop (draw and discard piles)', () => {
   test('flipping the draw pile deals its top card onto the discard pile', () => {
     const { container } = render(<Harness />)
     expect(screen.getByText('Flip a card to begin.')).toBeTruthy()
-    expect(screen.getByText(`${cards.length} to flip`)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Flip the first card' }))
     expect(current()).toBe('INTRO')
@@ -125,7 +124,6 @@ describe('Deck on desktop (draw and discard piles)', () => {
     land(flying)
     expect(container.querySelector('.buried-deal')).toBeNull()
     expect(screen.getByRole('group', { name: new RegExp(`^1 of ${cards.length}: My year in games`) })).toBeTruthy()
-    expect(screen.getByText(`${cards.length - 1} to flip`)).toBeTruthy()
   })
 
   test("the writing's fades finishing don't count as the card landing", () => {
@@ -186,11 +184,9 @@ describe('Deck on desktop (draw and discard piles)', () => {
     const full = bottomOfDrawPile()
     cleanup()
     render(<Harness initial={cards[cards.length - 3]!.key} />)
-    expect(screen.getByText('2 to flip')).toBeTruthy()
     expect(bottomOfDrawPile()).toEqual(full)
     cleanup()
     render(<Harness initial={cards[cards.length - 2]!.key} />)
-    expect(screen.getByText('1 to flip')).toBeTruthy()
     expect(bottomOfDrawPile()).toEqual(full)
   })
 

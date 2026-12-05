@@ -254,9 +254,6 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
             Start again
           </button>
         )}
-        <p className="absolute -bottom-6 w-full text-center text-xs text-muted-foreground">
-          {drawCount > 0 ? `${drawCount} to flip` : ''}
-        </p>
       </div>
 
       {/* The card in the air, from the draw pile's slot across to the discard's (or back). */}
