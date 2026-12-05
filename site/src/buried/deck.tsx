@@ -372,13 +372,15 @@ function CardBack({ year, playerName, imageKey }: { year: number; playerName: st
             🪦
           </span>
         )}
-        <p className="font-serif text-[7cqw] font-bold tracking-[0.18em] uppercase" style={{ color: '#c9a227' }}>
-          UK Malifaux
+        <p
+          className="px-[6cqw] font-serif text-[7cqw] font-bold tracking-[0.12em] text-balance break-words uppercase"
+          style={{ color: '#c9a227' }}
+        >
+          {playerName}
         </p>
         <p className="text-[5cqw] font-bold">{year}</p>
-        <p className="text-[4.4cqw]">
-          <span className="opacity-80">{playerName}, </span>
-          <s className="buried-strike opacity-80">Wrapped</s>{' '}
+        <p className="flex flex-col items-center text-[6.5cqw] leading-tight">
+          <s className="buried-strike opacity-80">Wrapped</s>
           <span className="buried-reveal font-bold" style={{ color: '#c9a227' }}>
             Buried
           </span>
