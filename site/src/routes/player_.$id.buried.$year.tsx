@@ -72,7 +72,7 @@ function RouteComponent() {
           </Link>
           's year at the table.{' '}
           <span className="md:hidden">Swipe or tap to flip.</span>
-          <span className="hidden md:inline">Click the deck to flip, or the discard pile to go back. Arrow keys work too.</span>
+          <span className="hidden md:inline">Click the right to flip, or the left to go back. Arrow keys work too.</span>
         </p>
       </header>
       <Deck

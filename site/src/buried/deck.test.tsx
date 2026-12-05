@@ -161,6 +161,13 @@ describe('Deck on desktop (draw and discard piles)', () => {
     expect(container.querySelector('.buried-return')).toBeTruthy()
   })
 
+  test('like a book, the left goes back and the right moves on', () => {
+    render(<Harness initial="RANKING" />)
+    const back = screen.getByRole('button', { name: 'Put the card back' })
+    const next = screen.getByRole('button', { name: 'Flip the next card' })
+    expect(back.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   test('reduced motion skips the flight', () => {
     screenIs('desktop', { reducedMotion: true })
     const { container } = render(<Harness />)

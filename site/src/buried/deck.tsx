@@ -5,8 +5,8 @@ import { useMediaQuery } from '#/helpers/use-media-query'
 /**
  * A Buried deck. Year-agnostic — each year supplies its own faces.
  *
- * On desktop it's a table: a face-down draw pile on the left and a discard
- * pile on the right. Each flip lifts the top card off the draw pile, turns it
+ * On desktop it's a table: a discard pile on the left and a face-down draw
+ * pile on the right, so — like turning a book's pages — the right moves on and the left goes back. Each flip lifts the top card off the draw pile, turns it
  * over in the air and lands it face up on the discard; going back returns it.
  * On mobile there's no room for two piles, so it's a swipeable slideshow.
  *
@@ -182,35 +182,6 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
 
   return (
     <div className="relative grid w-full grid-cols-2 gap-8 select-none [perspective:2000px]">
-      {/* Draw pile */}
-      <div className="relative aspect-[4/5]">
-        <PileLayers count={drawCount - 1} back={back} />
-        {drawCount > 0 ? (
-          <button
-            type="button"
-            onClick={() => go(index + 1)}
-            aria-label={index === -1 ? 'Flip the first card' : 'Flip the next card'}
-            className="group absolute inset-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4"
-          >
-            <CardShape className="shadow-xl transition-transform duration-200 group-hover:-translate-y-1 group-hover:rotate-[-1deg]">
-              {back}
-            </CardShape>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={restart}
-            className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
-          >
-            <RotateCcw size={28} aria-hidden />
-            Start again
-          </button>
-        )}
-        <p className="absolute -bottom-6 w-full text-center text-xs text-muted-foreground">
-          {drawCount > 0 ? `${drawCount} to flip` : ''}
-        </p>
-      </div>
-
       {/* Discard pile */}
       <div className="relative aspect-[4/5]">
         {discardTop >= 0 ? (
@@ -240,13 +211,42 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
         )}
       </div>
 
+      {/* Draw pile */}
+      <div className="relative aspect-[4/5]">
+        <PileLayers count={drawCount - 1} back={back} />
+        {drawCount > 0 ? (
+          <button
+            type="button"
+            onClick={() => go(index + 1)}
+            aria-label={index === -1 ? 'Flip the first card' : 'Flip the next card'}
+            className="group absolute inset-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <CardShape className="shadow-xl transition-transform duration-200 group-hover:-translate-y-1 group-hover:rotate-[1deg]">
+              {back}
+            </CardShape>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={restart}
+            className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <RotateCcw size={28} aria-hidden />
+            Start again
+          </button>
+        )}
+        <p className="absolute -bottom-6 w-full text-center text-xs text-muted-foreground">
+          {drawCount > 0 ? `${drawCount} to flip` : ''}
+        </p>
+      </div>
+
       {/* The card in the air, from the draw pile's slot across to the discard's (or back). */}
       {flying && move && (
         <div
           key={move.id}
           aria-hidden
           onAnimationEnd={(e) => e.target === e.currentTarget && settle()}
-          className={`pointer-events-none absolute top-0 left-0 aspect-[4/5] w-[calc(50%-1rem)] [transform-style:preserve-3d] ${
+          className={`pointer-events-none absolute top-0 right-0 aspect-[4/5] w-[calc(50%-1rem)] [transform-style:preserve-3d] ${
             dealing ? 'buried-deal' : 'buried-return'
           }`}
         >
@@ -332,20 +332,20 @@ function Slideshow<C extends DeckCard>({ cards, index, move, go, settle, renderF
         {card ? renderFace(card) : <CardBack year={year} playerName={playerName} imageKey={cardBackImageKey} />}
       </CardShape>
 
-      {/* Tap zones: left third goes back, the rest goes forward. */}
+      {/* Tap zones: left half goes back, right half goes forward. */}
       <button
         type="button"
         aria-label="Previous card"
         disabled={index === -1}
         onClick={() => tap(index - 1)}
-        className="absolute inset-y-0 left-0 w-1/3 focus-visible:outline-2 disabled:cursor-default"
+        className="absolute inset-y-0 left-0 w-1/2 focus-visible:outline-2 disabled:cursor-default"
       />
       <button
         type="button"
         aria-label={index === -1 ? 'Flip the first card' : 'Next card'}
         disabled={index === cards.length - 1}
         onClick={() => tap(index + 1)}
-        className="absolute inset-y-0 right-0 w-2/3 focus-visible:outline-2 disabled:cursor-default"
+        className="absolute inset-y-0 right-0 w-1/2 focus-visible:outline-2 disabled:cursor-default"
       />
     </div>
   )

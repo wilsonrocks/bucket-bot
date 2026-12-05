@@ -91,10 +91,10 @@ body {
     transform: translate3d(0, 0, 0) rotateY(0deg);
   }
   45% {
-    transform: translate3d(calc(45% + 1rem), -7%, 160px) rotateY(-80deg) rotateZ(-3deg);
+    transform: translate3d(calc(-45% - 1rem), -7%, 160px) rotateY(80deg) rotateZ(3deg);
   }
   100% {
-    transform: translate3d(calc(100% + 2rem), 0, 0) rotateY(-180deg);
+    transform: translate3d(calc(-100% - 2rem), 0, 0) rotateY(180deg);
   }
 }
 .buried-deal {
