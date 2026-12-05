@@ -238,7 +238,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
       const max = Math.max(...card.factions.map((f) => f.events))
       return (
         <Face bg={factionGradient(card.factions.map((f) => f.faction.hexCode))}>
-          <Eyebrow>Spread your bets</Eyebrow>
+          <Eyebrow color={BONE}>Spread your bets</Eyebrow>
           <Big size="text-[16cqw]">{card.factions.length} factions</Big>
           <ul className="mt-[4cqw] space-y-[1.8cqw] text-[5.2cqw]">
             {card.factions.slice(0, 6).map((f) => (
@@ -257,7 +257,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
             ))}
           </ul>
           {card.factions.some((f) => f.factionRank !== undefined) && (
-            <p className="mt-[3cqw] text-[4.5cqw]" style={{ color: MUTED }}>
+            <p className="mt-[3cqw] text-[5.5cqw] leading-tight opacity-85" style={{ color: BONE }}>
               # = your rank in that faction's Best-of ranking.
             </p>
           )}
