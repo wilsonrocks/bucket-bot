@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import fixture from './2026/fixture.json'
 import { CardFace, cardTitle, factionGradient, MEDALS } from './2026/card-face'
@@ -56,6 +57,17 @@ describe('indexOfCard', () => {
 
   test('missing, junk and out-of-range numbers are the card back', () => {
     for (const n of [undefined, 0, -1, 1.5, NaN, cards.length + 1]) expect(indexOfCard(cards, n)).toBe(-1)
+  })
+})
+
+describe('Deck before the screen size is known (server render)', () => {
+  test('renders both layouts and lets CSS pick, so a desktop never flashes the slideshow', () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(<Harness />)
+    const table = host.querySelector('[aria-label="Flip the first card"].group')!.closest('.md\\:block')
+    const slideshow = host.querySelector('[aria-label="Previous card"][disabled].w-1\\/2')!.closest('.md\\:hidden')
+    expect(table?.classList.contains('hidden')).toBe(true)
+    expect(slideshow).not.toBeNull()
   })
 })
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
-import { useMediaQuery } from '#/helpers/use-media-query'
+import { useMediaQuery, useMediaQueryOrUnknown } from '#/helpers/use-media-query'
 
 /**
  * A Buried deck. Year-agnostic — each year supplies its own faces.
@@ -64,7 +64,9 @@ export function Deck<C extends DeckCard>(props: DeckProps<C>) {
   const { cards, activeIndex, onChange } = props
   const index = activeIndex >= 0 && activeIndex < cards.length ? activeIndex : -1
 
-  const isDesktop = useMediaQuery('(min-width: 768px)')
+  // Unknown on the server and the first client render: both layouts are rendered then, and CSS picks
+  // one (md = 768px), so a desktop doesn't flash the mobile card back before it hydrates.
+  const isDesktop = useMediaQueryOrUnknown('(min-width: 768px)')
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [move, setMove] = useState<Move | null>(null)
   const moveId = useRef(0)
@@ -102,11 +104,7 @@ export function Deck<C extends DeckCard>(props: DeckProps<C>) {
 
   return (
     <div
-      className={`mx-auto flex w-full flex-col items-center gap-3 ${
-        isDesktop
-          ? 'max-w-[min(100%,calc((100dvh-13rem)*1.6+2rem))]'
-          : 'max-w-[min(100%,calc((100dvh-12rem)*0.8))]'
-      }`}
+      className="mx-auto flex w-full max-w-[min(100%,calc((100dvh-12rem)*0.8))] flex-col items-center gap-3 md:max-w-[min(100%,calc((100dvh-13rem)*1.6+2rem))]"
     >
       {/* Story-style progress */}
       <div className="flex w-full gap-1" aria-hidden>
@@ -115,10 +113,16 @@ export function Deck<C extends DeckCard>(props: DeckProps<C>) {
         ))}
       </div>
 
-      {isDesktop ? (
-        <Table {...props} index={index} move={move} go={go} settle={settle} restart={restart} />
-      ) : (
-        <Slideshow {...props} index={index} move={move} go={go} settle={settle} restart={restart} />
+      {/* Each layout keeps its place in the tree once the query resolves, so it isn't remounted. */}
+      {isDesktop !== false && (
+        <div className={isDesktop === undefined ? 'hidden w-full md:block' : 'w-full'}>
+          <Table {...props} index={index} move={move} go={go} settle={settle} restart={restart} />
+        </div>
+      )}
+      {isDesktop !== true && (
+        <div className={isDesktop === undefined ? 'w-full md:hidden' : 'w-full'}>
+          <Slideshow {...props} index={index} move={move} go={go} settle={settle} restart={restart} />
+        </div>
       )}
 
       <div className="flex w-full items-center justify-between gap-2">
