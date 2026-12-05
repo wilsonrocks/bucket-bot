@@ -69,6 +69,34 @@ export interface RankingCard {
   totalPlayers: number
 }
 
+export interface BuriedTeam {
+  id: number
+  name: string
+  /** #rrggbb */
+  brandColour?: string
+  teamImageKey?: string
+}
+
+/** Only for a player currently in a team. */
+export interface TeamCard {
+  key: 'TEAM'
+  team: BuriedTeam
+  isCaptain: boolean
+  /** Current members, the player included. */
+  members: number
+  /** From the last rolling-year team ranking before the cutoff; absent when the team wasn't ranked. */
+  rank?: number
+  totalTeams?: number
+  points?: number
+}
+
+/** Regions where the player's team scored more points than any other team, most points first. */
+export interface TeamRegionsCard {
+  key: 'TEAM_REGIONS'
+  team: BuriedTeam
+  regions: { name: string; points: number }[]
+}
+
 export interface PaintingAward {
   event: { id: number; name: string }
   category: string
@@ -122,6 +150,8 @@ export type Card =
   | PodiumsCard
   | EventsWonCard
   | RankingCard
+  | TeamCard
+  | TeamRegionsCard
   | PaintingCard
   | PaintingAwardCard
   | OrganisedCard

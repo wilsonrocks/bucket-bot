@@ -54,6 +54,23 @@ export function TextField({
   )
 }
 
+export function CheckboxField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: boolean
+  onChange: (v: boolean) => void
+}) {
+  return (
+    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  )
+}
+
 export function NumberField({
   label,
   value,

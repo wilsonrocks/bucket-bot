@@ -1,4 +1,4 @@
-import type { BuriedEvent, BuriedFaction, Card, CardKey, PaintingAward } from './cards'
+import type { BuriedEvent, BuriedFaction, BuriedTeam, Card, CardKey, PaintingAward } from './cards'
 
 /**
  * Turns the stored JSONB into cards the deck can render. Anything malformed
@@ -22,6 +22,15 @@ const isFaction = (v: unknown): v is BuriedFaction =>
 
 const isEvent = (v: unknown): v is BuriedEvent =>
   isObj(v) && isNum(v.id) && isStr(v.name) && isStr(v.date) && isNum(v.players) && optional(v.place, isNum)
+
+const isBool = (v: unknown): v is boolean => typeof v === 'boolean'
+
+const isTeam = (v: unknown): v is BuriedTeam =>
+  isObj(v) &&
+  isNum(v.id) &&
+  isStr(v.name) &&
+  optional(v.brandColour, (c): c is string => isStr(c) && HEX.test(c)) &&
+  optional(v.teamImageKey, isStr)
 
 const isAward = (a: unknown): a is PaintingAward =>
   isObj(a) &&
@@ -50,6 +59,15 @@ const GUARDS: { [K in CardKey]: (c: Obj) => boolean } = {
   PODIUMS: (c) => arrayOf(c.events, isEvent, 1),
   EVENTS_WON: (c) => arrayOf(c.events, isEvent, 1),
   RANKING: (c) => isNum(c.finalRank) && isNum(c.bestRank) && isStr(c.bestRankDate) && isNum(c.totalPlayers),
+  TEAM: (c) =>
+    isTeam(c.team) &&
+    isBool(c.isCaptain) &&
+    isNum(c.members) &&
+    optional(c.rank, isNum) &&
+    optional(c.totalTeams, isNum) &&
+    optional(c.points, isNum),
+  TEAM_REGIONS: (c) =>
+    isTeam(c.team) && arrayOf(c.regions, (r): r is Obj => isObj(r) && isStr(r.name) && isNum(r.points), 1),
   PAINTING: (c) => arrayOf(c.awards, isAward, 1),
   PAINTING_AWARD: (c) => isAward(c.award),
   ORGANISED: (c) => arrayOf(c.events, isEvent, 1) && isNum(c.playersHosted),

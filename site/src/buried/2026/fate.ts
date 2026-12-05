@@ -41,7 +41,7 @@ export interface Fate {
 const value = (n: number) => Math.max(0, Math.round(n))
 
 /**
- * Suits follow the theme — Rams for results, Masks for factions, Tomes for
+ * Suits follow the theme — Rams for results, Masks for factions and teams, Tomes for
  * craft and service, Crows for the journey.
  */
 export function fateOf(card: Card): Fate {
@@ -54,6 +54,8 @@ export function fateOf(card: Card): Fate {
     case 'PODIUMS': return { suit: 'RAMS', value: value(card.events.length) }
     case 'EVENTS_WON': return { suit: 'RAMS', value: value(card.events.length) }
     case 'RANKING': return { suit: 'RAMS', value: value(card.finalRank) }
+    case 'TEAM': return { suit: 'MASKS', value: value(card.rank ?? card.members) }
+    case 'TEAM_REGIONS': return { suit: 'RAMS', value: value(card.regions.length) }
     case 'PAINTING': return { suit: 'TOMES', value: value(card.awards.length) }
     case 'PAINTING_AWARD': return { suit: 'TOMES', value: value(card.award.position) }
     case 'ORGANISED': return { suit: 'TOMES', value: value(card.events.length) }

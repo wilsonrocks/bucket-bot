@@ -55,6 +55,20 @@ export interface AchievementRow {
   imageKey: string | null;
 }
 
+/** A player's current team, with what its cards need. */
+export interface TeamRow {
+  playerId: number;
+  teamId: number;
+  name: string;
+  brandColour: string | null;
+  imageKey: string | null;
+  isCaptain: boolean;
+  members: number;
+  ranking: { rank: number; totalTeams: number; points: number } | null;
+  /** Regions the team led on points in the window, most points first. */
+  topRegions: { name: string; points: number }[];
+}
+
 export interface PlayerRow {
   id: number;
   name: string;
@@ -70,6 +84,7 @@ export interface YearData {
   rankings: RankingRow[];
   factionRanks: FactionRankRow[];
   achievements: AchievementRow[];
+  teams: TeamRow[];
 }
 
 const ymd = (column: string) => sql<string>`to_char(${sql.ref(column)}, 'YYYY-MM-DD')`;
@@ -195,6 +210,8 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
         .execute(),
     ]);
 
+  const teams = await fetchTeams(db, window);
+
   const playerIds = new Set<number>([
     ...results.map((r) => r.playerId!),
     ...organised.map((o) => o.playerId),
@@ -242,5 +259,106 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
       return factionCode ? [{ playerId: f.playerId, factionCode, rank: f.rank }] : [];
     }),
     achievements,
+    teams: teams.filter((t) => playerIds.has(t.playerId)),
   };
+}
+
+/**
+ * Every current membership, with the team's size, its last rolling-year rank
+ * before the cutoff, and the regions it led. Region points follow the site's
+ * team regions map: a result counts for a team if the player was a member on
+ * the event date, and an event reaches a region through its venue.
+ */
+async function fetchTeams(db: Kysely<DB>, { start, end }: BuriedWindow): Promise<TeamRow[]> {
+  const [memberships, rankings, regionPoints] = await Promise.all([
+    db
+      .selectFrom("membership")
+      .innerJoin("team", "team.id", "membership.team_id")
+      .where("membership.left_date", "is", null)
+      .where("membership.player_id", "is not", null)
+      .select([
+        "membership.player_id as playerId",
+        "team.id as teamId",
+        "team.name",
+        "team.brand_colour as brandColour",
+        "team.image_key as imageKey",
+        "membership.is_captain as isCaptain",
+        sql<number>`count(*) over (partition by ${sql.ref("team.id")})::int`.as("members"),
+      ])
+      .orderBy("membership.join_date", "desc")
+      .execute(),
+    db
+      .with("last_batch", (qb) =>
+        qb
+          .selectFrom("team_ranking_snapshot_batch")
+          .where("type_code", "=", RankingType.ROLLING_YEAR)
+          .where("created_at", ">=", sql<Date>`${start}::date`)
+          .where("created_at", "<", sql<Date>`${end}::date`)
+          .select("id")
+          .orderBy("created_at", "desc")
+          .limit(1),
+      )
+      .selectFrom("team_ranking_snapshot")
+      .innerJoin("last_batch", "last_batch.id", "team_ranking_snapshot.batch_id")
+      .select([
+        "team_ranking_snapshot.team_id as teamId",
+        "team_ranking_snapshot.rank",
+        "team_ranking_snapshot.total_points as points",
+        sql<number>`count(*) over ()::int`.as("totalTeams"),
+      ])
+      .execute(),
+    db
+      .selectFrom("result")
+      .innerJoin("tourney", "tourney.id", "result.tourney_id")
+      .innerJoin("venue", "venue.id", "tourney.venue_id")
+      .innerJoin("region", "region.id", "venue.region_id")
+      .innerJoin("player_identity", "player_identity.id", "result.player_identity_id")
+      .innerJoin("membership", "membership.player_id", "player_identity.player_id")
+      .where(sql<boolean>`${sql.ref("tourney.date")} >= ${start}::date AND ${sql.ref("tourney.date")} < ${end}::date`)
+      .where((eb) => eb("tourney.date", ">=", eb.ref("membership.join_date")))
+      .where((eb) =>
+        eb.or([eb("membership.left_date", "is", null), eb("tourney.date", "<", eb.ref("membership.left_date"))]),
+      )
+      .select([
+        "region.postcodes_api_name as region",
+        "membership.team_id as teamId",
+        sql<number>`sum(${sql.ref("result.points")})`.as("points"),
+      ])
+      .groupBy(["region.postcodes_api_name", "membership.team_id"])
+      .having(sql<boolean>`sum(${sql.ref("result.points")}) > 0`)
+      .execute(),
+  ]);
+
+  const rankingByTeam = new Map(rankings.map((r) => [r.teamId, r]));
+
+  // Leaders per region; a tie for the top leaves every tied team on top.
+  const best = new Map<string, number>();
+  for (const r of regionPoints) best.set(r.region, Math.max(best.get(r.region) ?? 0, Number(r.points)));
+  const topRegions = new Map<number, { name: string; points: number }[]>();
+  for (const r of regionPoints) {
+    const points = Number(r.points);
+    if (r.teamId === null || points < best.get(r.region)!) continue;
+    topRegions.set(r.teamId, [...(topRegions.get(r.teamId) ?? []), { name: r.region, points }]);
+  }
+
+  // Newest membership first, so a player somehow in two teams gets the latest.
+  const seen = new Set<number>();
+  return memberships.flatMap((m) => {
+    if (seen.has(m.playerId!)) return [];
+    seen.add(m.playerId!);
+    const ranking = rankingByTeam.get(m.teamId);
+    return [
+      {
+        playerId: m.playerId!,
+        teamId: m.teamId,
+        name: m.name,
+        brandColour: m.brandColour,
+        imageKey: m.imageKey,
+        isCaptain: m.isCaptain,
+        members: m.members,
+        ranking: ranking ? { rank: ranking.rank, totalTeams: ranking.totalTeams, points: ranking.points } : null,
+        topRegions: (topRegions.get(m.teamId) ?? []).sort((a, b) => b.points - a.points),
+      },
+    ];
+  });
 }

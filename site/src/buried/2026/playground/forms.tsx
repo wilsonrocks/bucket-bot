@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { BuriedEvent, Card, CardKey, PaintingAward } from '../cards'
-import { EventFields, FACTIONS, FactionField, type FormProps, ListField, NumberField, patcher, TextField } from './fields'
+import type { BuriedEvent, BuriedTeam, Card, CardKey, PaintingAward } from '../cards'
+import { CheckboxField, EventFields, FACTIONS, FactionField, type FormProps, ListField, NumberField, patcher, TextField } from './fields'
 
 /** The fields for each card key. Typed per key, so a new card won't compile without a form. */
 
@@ -33,6 +33,18 @@ function AwardFields({ value, onChange }: FormProps<PaintingAward>) {
         value={value.paintingImageKey}
         onChange={(paintingImageKey) => set({ paintingImageKey })}
       />
+    </>
+  )
+}
+
+function TeamFields({ value, onChange }: FormProps<BuriedTeam>) {
+  const set = patcher(value, onChange)
+  return (
+    <>
+      <TextField label="Team name" value={value.name} onChange={(name) => set({ name })} />
+      <NumberField label="Team id" value={value.id} onChange={(id) => set({ id })} />
+      <TextField label="Brand colour" optional value={value.brandColour} onChange={(brandColour) => set({ brandColour })} />
+      <TextField label="Logo image key" optional value={value.teamImageKey} onChange={(teamImageKey) => set({ teamImageKey })} />
     </>
   )
 }
@@ -131,6 +143,45 @@ export const FORMS: Forms = {
         <NumberField label="Best rank" value={value.bestRank} onChange={(bestRank) => set({ bestRank })} />
         <TextField label="Best rank date" type="date" value={value.bestRankDate} onChange={(bestRankDate) => set({ bestRankDate })} />
         <NumberField label="Total players" value={value.totalPlayers} onChange={(totalPlayers) => set({ totalPlayers })} />
+      </>
+    )
+  },
+
+  TEAM: ({ value, onChange }) => {
+    const set = patcher(value, onChange)
+    return (
+      <>
+        <TeamFields value={value.team} onChange={(team) => set({ team })} />
+        <CheckboxField label="Captain" value={value.isCaptain} onChange={(isCaptain) => set({ isCaptain })} />
+        <NumberField label="Members" value={value.members} onChange={(members) => set({ members })} />
+        <NumberField label="Rank" optional value={value.rank} onChange={(rank) => set({ rank })} />
+        <NumberField label="Total teams" optional value={value.totalTeams} onChange={(totalTeams) => set({ totalTeams })} />
+        <NumberField label="Points" optional step={0.5} value={value.points} onChange={(points) => set({ points })} />
+      </>
+    )
+  },
+
+  TEAM_REGIONS: ({ value, onChange }) => {
+    const set = patcher(value, onChange)
+    return (
+      <>
+        <TeamFields value={value.team} onChange={(team) => set({ team })} />
+        <ListField
+          label="Regions led"
+          items={value.regions}
+          onChange={(regions) => set({ regions })}
+          blank={() => ({ name: 'London', points: 50 })}
+        >
+          {(row, onRow) => {
+            const setRow = patcher(row, onRow)
+            return (
+              <>
+                <TextField label="Region" value={row.name} onChange={(name) => setRow({ name })} />
+                <NumberField label="Points" value={row.points} onChange={(points) => setRow({ points })} />
+              </>
+            )
+          }}
+        </ListField>
       </>
     )
   },

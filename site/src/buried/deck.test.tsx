@@ -83,8 +83,8 @@ describe('Deck on mobile (slideshow)', () => {
   })
 
   test('a swipe moves one card and swallows the click it ends with', () => {
-    render(<Harness initial="RANKING" />)
-    const card = screen.getByRole('group', { name: /Ranked #7/ }).parentElement!
+    render(<Harness initial="TEAM_REGIONS" />)
+    const card = screen.getByRole('group', { name: /topped 2 regions/ }).parentElement!
     fireEvent.pointerDown(card, { clientX: 300 })
     fireEvent.pointerUp(card, { clientX: 100 })
     fireEvent.click(screen.getAllByRole('button', { name: 'Next card' })[0]!)

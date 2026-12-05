@@ -3,7 +3,7 @@ import { buildAllDecks, buildCards, percentileOf } from "./build-cards";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { CardKey, cardSchema, type Card } from "./cards";
-import type { ResultRow, YearData } from "./queries";
+import type { ResultRow, TeamRow, YearData } from "./queries";
 
 const RES = { code: "RESSERS", name: "Resurrectionists", hexCode: "#469a44" };
 const GLD = { code: "GUILD", name: "Guild", hexCode: "#cf1e24" };
@@ -108,6 +108,46 @@ describe("buildCards", () => {
     expect(find(cards, "PODIUMS")!.events.map((e) => e.place)).toEqual([1, 1, 2, 3, 3]);
   });
 
+  test("team card only for a player in a team, regions card only when the team led one", () => {
+    const team: TeamRow = {
+      playerId: 1,
+      teamId: 7,
+      name: "The Crows",
+      brandColour: "#112233",
+      imageKey: null,
+      isCaptain: true,
+      members: 6,
+      ranking: { rank: 2, totalTeams: 19, points: 512.5 },
+      topRegions: [],
+    };
+    expect(keys(buildCards(emptyInputs))).not.toContain("TEAM");
+
+    const noRegions = buildCards({ ...emptyInputs, team });
+    expect(find(noRegions, "TEAM")).toEqual({
+      key: "TEAM",
+      team: { id: 7, name: "The Crows", brandColour: "#112233" },
+      isCaptain: true,
+      members: 6,
+      rank: 2,
+      totalTeams: 19,
+      points: 512.5,
+    });
+    expect(keys(noRegions)).not.toContain("TEAM_REGIONS");
+
+    const cards = buildCards({
+      ...emptyInputs,
+      team: { ...team, brandColour: "red", imageKey: "team/abc", ranking: null, topRegions: [{ name: "Wales", points: 40 }] },
+    });
+    expect(find(cards, "TEAM")).toEqual({
+      key: "TEAM",
+      team: { id: 7, name: "The Crows", teamImageKey: "team/abc" },
+      isCaptain: true,
+      members: 6,
+    });
+    expect(find(cards, "TEAM_REGIONS")!.regions).toEqual([{ name: "Wales", points: 40 }]);
+    for (const card of cards) expect(cardSchema.safeParse(card).success, card.key).toBe(true);
+  });
+
   test("ranking: final is the last snapshot, best is the lowest rank", () => {
     const cards = buildCards({
       ...emptyInputs,
@@ -200,6 +240,7 @@ describe("buildAllDecks", () => {
       rankings: [],
       factionRanks: [{ playerId: 1, factionCode: "RESSERS", rank: 2 }],
       achievements: [],
+      teams: [],
     };
     const decks = buildAllDecks(data);
     const intro = (id: number) => decks.get(id)!.find((c) => c.key === "INTRO") as Extract<Card, { key: "INTRO" }>;

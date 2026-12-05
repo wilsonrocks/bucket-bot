@@ -16,6 +16,10 @@ export const CardKey = {
   PODIUMS: "PODIUMS",
   EVENTS_WON: "EVENTS_WON",
   RANKING: "RANKING",
+  /** Only for a player currently in a team. */
+  TEAM: "TEAM",
+  /** Only when the player's team scored the most points in at least one region. */
+  TEAM_REGIONS: "TEAM_REGIONS",
   PAINTING: "PAINTING",
   /** One per painting placing; a deck can hold several, after the PAINTING count when there's more than one. */
   PAINTING_AWARD: "PAINTING_AWARD",
@@ -102,6 +106,34 @@ export const rankingCard = z.object({
   totalPlayers: z.number(),
 });
 
+const teamSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  /** #rrggbb */
+  brandColour: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  teamImageKey: z.string().optional(),
+});
+export type BuriedTeam = z.infer<typeof teamSchema>;
+
+export const teamCard = z.object({
+  key: z.literal(CardKey.TEAM),
+  team: teamSchema,
+  isCaptain: z.boolean(),
+  /** Current members, the player included. */
+  members: z.number(),
+  /** From the last rolling-year team ranking before the cutoff; absent when the team wasn't ranked. */
+  rank: z.number().optional(),
+  totalTeams: z.number().optional(),
+  points: z.number().optional(),
+});
+
+export const teamRegionsCard = z.object({
+  key: z.literal(CardKey.TEAM_REGIONS),
+  team: teamSchema,
+  /** Regions where the team's members scored more points than any other team's, most points first. */
+  regions: z.array(z.object({ name: z.string(), points: z.number() })).min(1),
+});
+
 const paintingAwardSchema = z.object({
   event: z.object({ id: z.number(), name: z.string() }),
   category: z.string(),
@@ -157,6 +189,8 @@ export const cardSchema = z.discriminatedUnion("key", [
   podiumsCard,
   eventsWonCard,
   rankingCard,
+  teamCard,
+  teamRegionsCard,
   paintingCard,
   paintingAwardCard,
   organisedCard,

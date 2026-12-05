@@ -37,8 +37,15 @@ async function linkDiscordUser(playerId: number, discordUserId: string) {
   await dbClient.updateTable("player").set({ discord_id: discordUserId }).where("id", "=", playerId).execute();
 }
 
+const TEAM_NAME = "test-buried-team";
+
 beforeEach(async () => {
   await dbClient.deleteFrom("buried_player").execute();
+  // Memberships hold players, which addTestDataToDb deletes.
+  await dbClient.deleteFrom("team_ranking_snapshot").execute();
+  await dbClient.deleteFrom("team_ranking_snapshot_batch").execute();
+  await dbClient.deleteFrom("membership").execute();
+  await dbClient.deleteFrom("team").where("name", "=", TEAM_NAME).execute();
   await addTestDataToDb(dbClient);
   await dbClient.deleteFrom("discord_user").where("discord_user_id", "like", "test-buried-%").execute();
 });
@@ -73,7 +80,55 @@ describe("generateBuried", () => {
     const won = cards.find((c) => c.key === "EVENTS_WON")!;
     expect(won.events!.map((e) => e.name)).toEqual(["Tourney 2 (masters)"]);
     const podiums = cards.find((c) => c.key === "PODIUMS")!;
-    expect(podiums.events!.map((e) => e.place)).toEqual([3, 1, 2]);
+    expect(podiums.events!.map((e) => e.place)).toEqual([1, 2, 3]);
+  });
+
+  test("team cards for current members only: captaincy, size, rank and regions led", async () => {
+    const team = await dbClient
+      .insertInto("team")
+      .values({ name: TEAM_NAME, brand_colour: "#123456" })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await dbClient
+      .insertInto("membership")
+      .values([
+        { player_id: ALICE, team_id: team.id, join_date: "2020-01-01" as any, is_captain: true },
+        { player_id: BOB, team_id: team.id, join_date: "2020-01-01" as any },
+        { player_id: EVE, team_id: team.id, join_date: "2020-01-01" as any, left_date: "2021-01-01" as any },
+      ])
+      .execute();
+    const batch = await dbClient
+      .insertInto("team_ranking_snapshot_batch")
+      .values({ type_code: "ROLLING_YEAR" })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await dbClient
+      .insertInto("team_ranking_snapshot")
+      .values({ batch_id: batch.id, team_id: team.id, rank: 1, total_points: 123.5 })
+      .execute();
+
+    await generateBuried(dbClient, YEAR, { window });
+
+    type TeamCard = { key: string; isCaptain?: boolean; members?: number; rank?: number; points?: number; regions?: { name: string }[] };
+    const cardsOf = async (id: number) => (await deckOf(id)).cards as TeamCard[];
+    const alice = await cardsOf(ALICE);
+    expect(alice.find((c) => c.key === "TEAM")).toEqual({
+      key: "TEAM",
+      team: { id: team.id, name: TEAM_NAME, brandColour: "#123456" },
+      isCaptain: true,
+      members: 2,
+      rank: 1,
+      totalTeams: 1,
+      points: 123.5,
+    });
+    // The only team, so it leads everywhere its members scored in the window.
+    const regions = alice.find((c) => c.key === "TEAM_REGIONS")!.regions!.map((r) => r.name);
+    expect(regions.sort()).toEqual(["London", "North West"]);
+    for (const card of alice) expect(cardSchema.safeParse(card).success, card.key).toBe(true);
+
+    expect((await cardsOf(BOB)).find((c) => c.key === "TEAM")!.isCaptain).toBe(false);
+    // Eve left, so no team cards.
+    expect((await cardsOf(EVE)).some((c) => c.key.startsWith("TEAM"))).toBe(false);
   });
 
   test("regenerating keeps dm_sent_at and removes decks that no longer qualify", async () => {

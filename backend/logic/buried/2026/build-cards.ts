@@ -1,5 +1,5 @@
-import type { BuriedEvent, BuriedFaction, Card, PaintingAward } from "./cards";
-import type { PlayerRow, ResultRow, YearData } from "./queries";
+import type { BuriedEvent, BuriedFaction, BuriedTeam, Card, PaintingAward } from "./cards";
+import type { PlayerRow, ResultRow, TeamRow, YearData } from "./queries";
 
 const groupBy = <T>(rows: T[], key: (row: T) => number) => {
   const map = new Map<number, T[]>();
@@ -54,8 +54,18 @@ interface PlayerInputs {
   rankings: YearData["rankings"];
   factionRanks: Map<string, number>;
   achievements: YearData["achievements"];
+  team?: TeamRow | undefined;
   percentile: number;
 }
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+const toTeam = (t: TeamRow): BuriedTeam => ({
+  id: t.teamId,
+  name: t.name.trim(),
+  ...(t.brandColour && HEX.test(t.brandColour) ? { brandColour: t.brandColour } : {}),
+  ...(t.imageKey ? { teamImageKey: t.imageKey } : {}),
+});
 
 export function buildCards(input: PlayerInputs): Card[] {
   const { player, results, paintings, organised, rankings, factionRanks, achievements } = input;
@@ -144,6 +154,22 @@ export function buildCards(input: PlayerInputs): Card[] {
     });
   }
 
+  const { team } = input;
+  if (team) {
+    cards.push({
+      key: "TEAM",
+      team: toTeam(team),
+      isCaptain: team.isCaptain,
+      members: team.members,
+      ...(team.ranking
+        ? { rank: team.ranking.rank, totalTeams: team.ranking.totalTeams, points: team.ranking.points }
+        : {}),
+    });
+    if (team.topRegions.length > 0) {
+      cards.push({ key: "TEAM_REGIONS", team: toTeam(team), regions: team.topRegions });
+    }
+  }
+
   if (paintings.length > 0) {
     const awards = paintings.map(
       (p): PaintingAward => ({
@@ -203,6 +229,7 @@ export function buildAllDecks(data: YearData): Map<number, Card[]> {
   const organised = groupBy(data.organised, (r) => r.playerId);
   const rankings = groupBy(data.rankings, (r) => r.playerId);
   const achievements = groupBy(data.achievements, (r) => r.playerId);
+  const teams = new Map(data.teams.map((t) => [t.playerId, t]));
   const factionRanks = new Map<number, Map<string, number>>();
   for (const f of data.factionRanks) {
     const m = factionRanks.get(f.playerId) ?? new Map<string, number>();
@@ -225,6 +252,7 @@ export function buildAllDecks(data: YearData): Map<number, Card[]> {
         rankings: rankings.get(player.id) ?? [],
         factionRanks: factionRanks.get(player.id) ?? new Map(),
         achievements: achievements.get(player.id) ?? [],
+        team: teams.get(player.id),
         percentile: percentileOf(new Set(playerResults.map((r) => r.eventId)).size, eventCounts),
       }),
     );

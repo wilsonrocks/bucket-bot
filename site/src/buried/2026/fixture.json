@@ -27,6 +27,23 @@
   { "key": "EVENTS_WON", "events": [{ "id": 30, "name": "The Lost Lands", "date": "2026-06-14", "players": 18, "place": 1 }] },
   { "key": "RANKING", "finalRank": 7, "bestRank": 3, "bestRankDate": "2026-06-15", "totalPlayers": 98 },
   {
+    "key": "TEAM",
+    "team": { "id": 3, "name": "The Fated Few", "brandColour": "#2c1091" },
+    "isCaptain": true,
+    "members": 6,
+    "rank": 4,
+    "totalTeams": 19,
+    "points": 512.5
+  },
+  {
+    "key": "TEAM_REGIONS",
+    "team": { "id": 3, "name": "The Fated Few", "brandColour": "#2c1091" },
+    "regions": [
+      { "name": "North West", "points": 210.4 },
+      { "name": "Wales", "points": 88 }
+    ]
+  },
+  {
     "key": "PAINTING",
     "awards": [
       { "event": { "id": 21, "name": "Haul of Eggs 12" }, "category": "Best Painted", "position": 1, "model": "Seamus", "paintingImageKey": "painting/f957fa7346b0ec40" },

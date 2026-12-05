@@ -152,6 +152,8 @@ function backgroundOf(card: Card): string {
   switch (card.key) {
     case 'MOST_PLAYED_FACTION': return card.faction.hexCode
     case 'EVENTS_WON': return BLOOD
+    case 'TEAM':
+    case 'TEAM_REGIONS': return card.team.brandColour ?? INK
     default: return INK
   }
 }
@@ -315,6 +317,65 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
         </Face>
       )
 
+    case 'TEAM': {
+      const bg = backgroundOf(card)
+      const fg = textOn(bg, BONE)
+      const { team } = card
+      return (
+        <Face bg={bg} fg={fg}>
+          <Eyebrow color={fg}>Your team</Eyebrow>
+          {team.teamImageKey ? (
+            <img
+              src={`${ASSETS_URL}/${team.teamImageKey}-w400.webp`}
+              alt={`${team.name} logo`}
+              className="mb-[3cqw] max-h-[36cqw] max-w-[60cqw] self-start object-contain"
+            />
+          ) : (
+            <p
+              className="mb-[3cqw] self-start rounded-[2cqw] border-[0.6cqw] border-dashed px-[3cqw] py-[2cqw] text-[5.5cqw] font-bold"
+              style={{ borderColor: fg }}
+            >
+              Your team needs a logo!
+            </p>
+          )}
+          <Big size="text-[12cqw]">{team.name}</Big>
+          {card.rank !== undefined && (
+            <Line>
+              Ranked #{card.rank}
+              {card.totalTeams !== undefined && ` of ${card.totalTeams} teams`}
+              {card.points !== undefined && ` · ${Math.round(card.points)} points`}
+            </Line>
+          )}
+          <Line small>
+            {plural(card.members, 'player')}
+            {card.isCaptain ? ", and you're the captain." : '.'}
+          </Line>
+        </Face>
+      )
+    }
+
+    case 'TEAM_REGIONS': {
+      const bg = backgroundOf(card)
+      const fg = textOn(bg, BONE)
+      return (
+        <Face bg={bg} fg={fg}>
+          <Eyebrow color={fg}>Top of the map</Eyebrow>
+          <Big>{card.regions.length}</Big>
+          <Line>
+            {card.regions.length === 1 ? 'region' : 'regions'} where {card.team.name} scored the most points.
+          </Line>
+          <ul className="mt-[3.5cqw] text-[5.5cqw]">
+            {card.regions.slice(0, 6).map((r) => (
+              <li key={r.name} className="flex justify-between gap-[2cqw] border-b py-[1cqw]" style={{ borderColor: `${fg}40` }}>
+                <span className="truncate">{r.name}</span>
+                <span className="shrink-0 font-bold">{Math.round(r.points)} pts</span>
+              </li>
+            ))}
+          </ul>
+        </Face>
+      )
+    }
+
     // Just the count: each placing follows on its own card, with its photo.
     case 'PAINTING':
       return (
@@ -404,6 +465,8 @@ export function cardTitle(card: Card): string {
     case 'PODIUMS': return plural(card.events.length, 'podium')
     case 'EVENTS_WON': return `${plural(card.events.length, 'event')} won`
     case 'RANKING': return `Ranked #${card.finalRank}`
+    case 'TEAM': return `My team: ${card.team.name}`
+    case 'TEAM_REGIONS': return `${card.team.name} topped ${plural(card.regions.length, 'region')}`
     case 'PAINTING': return plural(card.awards.length, 'painting award')
     case 'PAINTING_AWARD': return `${toOrdinal(card.award.position)} ${card.award.category} at ${card.award.event.name}`
     case 'ORGANISED': return `${plural(card.events.length, 'event')} organised`
