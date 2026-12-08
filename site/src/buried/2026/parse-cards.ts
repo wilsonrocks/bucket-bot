@@ -68,6 +68,12 @@ const GUARDS: { [K in CardKey]: (c: Obj) => boolean } = {
     optional(c.points, isNum),
   TEAM_REGIONS: (c) =>
     isTeam(c.team) && arrayOf(c.regions, (r): r is Obj => isObj(r) && isStr(r.name) && isNum(r.points), 1),
+  PAINTING_CHALLENGE: (c) =>
+    isObj(c.pledge) &&
+    isStr(c.pledge.name) &&
+    isNum(c.pledge.ss) &&
+    isNum(c.paintedSs) &&
+    isNum(c.ssPerMonth),
   PAINTING: (c) => arrayOf(c.awards, isAward, 1),
   PAINTING_AWARD: (c) => isAward(c.award),
   ORGANISED: (c) => arrayOf(c.events, isEvent, 1) && isNum(c.playersHosted),

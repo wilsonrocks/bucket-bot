@@ -186,6 +186,19 @@ export const FORMS: Forms = {
     )
   },
 
+  PAINTING_CHALLENGE: ({ value, onChange }) => {
+    const set = patcher(value, onChange)
+    const setPledge = patcher(value.pledge, (pledge) => set({ pledge }))
+    return (
+      <>
+        <TextField label="Pledge name" value={value.pledge.name} onChange={(name) => setPledge({ name })} />
+        <NumberField label="Pledge SS" value={value.pledge.ss} onChange={(ss) => setPledge({ ss })} />
+        <NumberField label="SS painted" value={value.paintedSs} onChange={(paintedSs) => set({ paintedSs })} />
+        <NumberField label="SS a month" step={0.1} value={value.ssPerMonth} onChange={(ssPerMonth) => set({ ssPerMonth })} />
+      </>
+    )
+  },
+
   PAINTING: ({ value, onChange }) => {
     const set = patcher(value, onChange)
     return (

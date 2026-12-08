@@ -6,7 +6,7 @@ import {
   usePostBuriedYearsYearGenerate,
   usePutBuriedYearsYear,
 } from '@/api/hooks'
-import type { GetBuriedYears200Item } from '@/api/generated/bucketBotAPI.schemas'
+import type { GetBuriedYears200Item } from '@/api/hooks'
 import { ImageUploader } from '@/components/ImageUploader'
 import { RequireRankingReporter } from '@/components/RequireRankingReporter'
 import { SITE_URL } from '@/helpers/site-url'

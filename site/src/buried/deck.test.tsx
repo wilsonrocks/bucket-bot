@@ -100,6 +100,8 @@ describe('Deck on mobile (slideshow)', () => {
     fireEvent.pointerDown(card, { clientX: 300 })
     fireEvent.pointerUp(card, { clientX: 100 })
     fireEvent.click(screen.getAllByRole('button', { name: 'Next card' })[0]!)
+    expect(current()).toBe('PAINTING_CHALLENGE')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Next card' })[0]!)
     expect(current()).toBe('PAINTING')
     const place = Number(screen.getByTestId('place').textContent)
     fireEvent.click(screen.getAllByRole('button', { name: 'Next card' })[0]!)

@@ -105,6 +105,16 @@ export interface PaintingAward {
   paintingImageKey?: string
 }
 
+/** Only for an entrant in that year's painting challenge. */
+export interface PaintingChallengeCard {
+  key: 'PAINTING_CHALLENGE'
+  /** The pledge held at the end of the year, e.g. { name: 'Enforcer', ss: 11 }. */
+  pledge: { name: string; ss: number }
+  paintedSs: number
+  /** paintedSs over the whole months up to the cutoff (11 for a 1 December cutoff), to 1dp. */
+  ssPerMonth: number
+}
+
 export interface PaintingCard {
   key: 'PAINTING'
   awards: PaintingAward[]
@@ -152,6 +162,7 @@ export type Card =
   | RankingCard
   | TeamCard
   | TeamRegionsCard
+  | PaintingChallengeCard
   | PaintingCard
   | PaintingAwardCard
   | OrganisedCard

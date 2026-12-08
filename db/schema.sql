@@ -1,5 +1,5 @@
 
-\restrict S1ZZdw85v6vmtW1RmFOnqM8BfVQImN8lr5aXe6sPcfFZ16jbeDUodvF06uLOsP8
+\restrict DXbaFBdja1NdiLR8XFYRC6THDfG1hLHvQTeh1BI3hebbgVv3frfM4ba3iqlQAWj
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -194,6 +194,16 @@ CREATE TABLE public.painting_category (
     AS integer
     NO MINVALUE
     NO MAXVALUE
+
+CREATE TABLE public.painting_challenge (
+    year integer NOT NULL,
+    player_id integer NOT NULL,
+    pledge_ss integer NOT NULL,
+    painted_ss integer DEFAULT 0 NOT NULL,
+    updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT painting_challenge_painted_ss_check CHECK ((painted_ss >= 0)),
+    CONSTRAINT painting_challenge_pledge_ss_check CHECK ((pledge_ss = ANY (ARRAY[1, 6, 11, 16, 21])))
+);
 
 CREATE TABLE public.painting_winner (
     id integer NOT NULL,
@@ -534,6 +544,9 @@ ALTER TABLE ONLY public.page_version
 ALTER TABLE ONLY public.painting_category
     ADD CONSTRAINT painting_category_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY public.painting_challenge
+    ADD CONSTRAINT painting_challenge_pkey PRIMARY KEY (year, player_id);
+
 ALTER TABLE ONLY public.painting_winner
     ADD CONSTRAINT painting_winner_pkey PRIMARY KEY (id);
 
@@ -656,6 +669,8 @@ CREATE INDEX idx_page_version_url ON public.page_version USING btree (url);
 
 CREATE INDEX idx_painting_category_tourney_id ON public.painting_category USING btree (tourney_id);
 
+CREATE INDEX idx_painting_challenge_player ON public.painting_challenge USING btree (player_id);
+
 CREATE INDEX idx_painting_winner_category_id ON public.painting_winner USING btree (category_id);
 
 CREATE INDEX idx_painting_winner_player_identity_id ON public.painting_winner USING btree (player_identity_id);
@@ -745,6 +760,9 @@ ALTER TABLE ONLY public.page_version
 ALTER TABLE ONLY public.painting_category
     ADD CONSTRAINT painting_category_tourney_id_fkey FOREIGN KEY (tourney_id) REFERENCES public.tourney(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY public.painting_challenge
+    ADD CONSTRAINT painting_challenge_player_id_fkey FOREIGN KEY (player_id) REFERENCES public.player(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY public.painting_winner
     ADD CONSTRAINT painting_winner_category_id_fkey FOREIGN KEY (category_id) REFERENCES public.painting_category(id) ON DELETE CASCADE;
 
@@ -832,5 +850,5 @@ ALTER TABLE ONLY public.upcoming_event
 ALTER TABLE ONLY public.venue
     ADD CONSTRAINT venue_region_id_fkey FOREIGN KEY (region_id) REFERENCES public.region(id);
 
-\unrestrict S1ZZdw85v6vmtW1RmFOnqM8BfVQImN8lr5aXe6sPcfFZ16jbeDUodvF06uLOsP8
+\unrestrict DXbaFBdja1NdiLR8XFYRC6THDfG1hLHvQTeh1BI3hebbgVv3frfM4ba3iqlQAWj
 

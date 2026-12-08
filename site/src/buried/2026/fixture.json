@@ -43,6 +43,7 @@
       { "name": "Wales", "points": 88 }
     ]
   },
+  { "key": "PAINTING_CHALLENGE", "pledge": { "name": "Enforcer", "ss": 11 }, "paintedSs": 324, "ssPerMonth": 29.5 },
   {
     "key": "PAINTING",
     "awards": [

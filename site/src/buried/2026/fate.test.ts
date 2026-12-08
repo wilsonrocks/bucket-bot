@@ -16,6 +16,7 @@ describe('fateOf', () => {
     const intro = card('INTRO') as Extract<(typeof cards)[number], { key: 'INTRO' }>
     expect(fateOf(intro)).toEqual({ suit: 'CROWS', value: intro.gamesPlayed })
     expect(fateOf(card('PAINTING'))).toEqual({ suit: 'TOMES', value: 2 })
+    expect(fateOf(card('PAINTING_CHALLENGE'))).toEqual({ suit: 'TOMES', value: 324 })
   })
 
   it('a rank is its own number', () => {

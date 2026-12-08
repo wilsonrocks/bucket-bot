@@ -3,7 +3,7 @@ import { buildAllDecks, buildCards, percentileOf } from "./build-cards";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { CardKey, cardSchema, type Card } from "./cards";
-import type { ResultRow, TeamRow, YearData } from "./queries";
+import { monthsBetween, type ResultRow, type TeamRow, type YearData } from "./queries";
 
 const RES = { code: "RESSERS", name: "Resurrectionists", hexCode: "#469a44" };
 const GLD = { code: "GUILD", name: "Guild", hexCode: "#cf1e24" };
@@ -209,6 +209,25 @@ describe("buildCards", () => {
     expect(keys(buildCards(emptyInputs))).not.toContain("PAINTING");
   });
 
+  test("a painting challenge entry gets a card before the painting awards", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      paintings: [{ playerId: 1, eventId: 1, eventName: "E", category: "Best Painted", position: 1, model: null, imageKey: null }],
+      paintingChallenge: { entry: { playerId: 1, pledgeSs: 11, paintedSs: 324 }, months: 11 },
+    });
+    expect(find(cards, "PAINTING_CHALLENGE")).toEqual({
+      key: "PAINTING_CHALLENGE",
+      pledge: { name: "Enforcer", ss: 11 },
+      paintedSs: 324,
+      ssPerMonth: 29.5,
+    });
+    expect(keys(cards).indexOf("PAINTING_CHALLENGE")).toBe(keys(cards).indexOf("PAINTING_AWARD") - 1);
+  });
+
+  test("no painting challenge card without an entry", () => {
+    expect(keys(buildCards(emptyInputs))).not.toContain("PAINTING_CHALLENGE");
+  });
+
   test("every card it builds passes the schema", () => {
     const cards = buildCards({
       ...emptyInputs,
@@ -220,8 +239,9 @@ describe("buildCards", () => {
       ],
       organised: [{ playerId: 1, eventId: 1, eventName: "E", date: "2026-02-01", players: 12 }],
       achievements: [{ playerId: 1, id: "X", name: "X", imageKey: "achievement/x" }],
+      paintingChallenge: { entry: { playerId: 1, pledgeSs: 11, paintedSs: 324 }, months: 11 },
     });
-    expect(cards).toHaveLength(14);
+    expect(cards).toHaveLength(15);
     for (const card of cards) expect(cardSchema.safeParse(card).success, card.key).toBe(true);
   });
 });
@@ -236,6 +256,8 @@ describe("buildAllDecks", () => {
       ],
       results: [result({ playerId: 1 }), result({ playerId: 1 }), result({ playerId: 2 })],
       paintings: [],
+      paintingChallenge: [],
+      months: 11,
       organised: [{ playerId: 3, eventId: 1, eventName: "E", date: "2026-01-01", players: 5 }],
       rankings: [],
       factionRanks: [{ playerId: 1, factionCode: "RESSERS", rank: 2 }],
@@ -247,6 +269,48 @@ describe("buildAllDecks", () => {
     expect(intro(1).percentile).toBe(50);
     expect(intro(2).percentile).toBe(0);
     expect(intro(3).eventsPlayed).toBe(0);
+  });
+});
+
+describe("buildAllDecks painting challenge", () => {
+  test("entrants with a deck get the card, averaged over the window's months", () => {
+    const data: YearData = {
+      players: [1, 2].map((id) => ({ id, name: `P${id}`, discordId: null })),
+      results: [1, 2].map((playerId) => result({ playerId })),
+      paintings: [],
+      paintingChallenge: [
+        { playerId: 1, pledgeSs: 21, paintedSs: 693 },
+        // No deck, so no card.
+        { playerId: 99, pledgeSs: 21, paintedSs: 500 },
+      ],
+      months: 11,
+      organised: [],
+      rankings: [],
+      factionRanks: [],
+      achievements: [],
+      teams: [],
+    };
+    const decks = buildAllDecks(data);
+    const challenge = (id: number) =>
+      decks.get(id)!.find((c) => c.key === "PAINTING_CHALLENGE") as Extract<Card, { key: "PAINTING_CHALLENGE" }> | undefined;
+    expect(challenge(1)).toEqual({
+      key: "PAINTING_CHALLENGE",
+      pledge: { name: "Master", ss: 21 },
+      paintedSs: 693,
+      ssPerMonth: 63,
+    });
+    expect(challenge(2)).toBeUndefined();
+    expect(decks.has(99)).toBe(false);
+  });
+});
+
+describe("monthsBetween", () => {
+  test("counts whole months to the cutoff", () => {
+    expect(monthsBetween("2026-01-01", "2026-12-01")).toBe(11);
+    expect(monthsBetween("2026-01-01", "2027-01-01")).toBe(12);
+  });
+  test("is at least 1", () => {
+    expect(monthsBetween("2026-01-01", "2026-01-15")).toBe(1);
   });
 });
 

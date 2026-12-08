@@ -20,6 +20,8 @@ export const CardKey = {
   TEAM: "TEAM",
   /** Only when the player's team scored the most points in at least one region. */
   TEAM_REGIONS: "TEAM_REGIONS",
+  /** Only for an entrant in that year's painting challenge. */
+  PAINTING_CHALLENGE: "PAINTING_CHALLENGE",
   PAINTING: "PAINTING",
   /** One per painting placing; a deck can hold several, after the PAINTING count when there's more than one. */
   PAINTING_AWARD: "PAINTING_AWARD",
@@ -143,6 +145,15 @@ const paintingAwardSchema = z.object({
 });
 export type PaintingAward = z.infer<typeof paintingAwardSchema>;
 
+export const paintingChallengeCard = z.object({
+  key: z.literal(CardKey.PAINTING_CHALLENGE),
+  /** The pledge held at the end of the year, e.g. { name: "Enforcer", ss: 11 }. */
+  pledge: z.object({ name: z.string(), ss: z.number() }),
+  paintedSs: z.number(),
+  /** paintedSs over the whole months up to the cutoff (11 for a 1 December cutoff), to 1dp. */
+  ssPerMonth: z.number(),
+});
+
 export const paintingCard = z.object({
   key: z.literal(CardKey.PAINTING),
   awards: z.array(paintingAwardSchema),
@@ -191,6 +202,7 @@ export const cardSchema = z.discriminatedUnion("key", [
   rankingCard,
   teamCard,
   teamRegionsCard,
+  paintingChallengeCard,
   paintingCard,
   paintingAwardCard,
   organisedCard,

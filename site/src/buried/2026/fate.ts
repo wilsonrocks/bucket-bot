@@ -56,6 +56,7 @@ export function fateOf(card: Card): Fate {
     case 'RANKING': return { suit: 'RAMS', value: value(card.finalRank) }
     case 'TEAM': return { suit: 'MASKS', value: value(card.rank ?? card.members) }
     case 'TEAM_REGIONS': return { suit: 'RAMS', value: value(card.regions.length) }
+    case 'PAINTING_CHALLENGE': return { suit: 'TOMES', value: value(card.paintedSs) }
     case 'PAINTING': return { suit: 'TOMES', value: value(card.awards.length) }
     case 'PAINTING_AWARD': return { suit: 'TOMES', value: value(card.award.position) }
     case 'ORGANISED': return { suit: 'TOMES', value: value(card.events.length) }

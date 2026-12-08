@@ -27,6 +27,12 @@ export interface PaintingRow {
   imageKey: string | null;
 }
 
+export interface PaintingChallengeRow {
+  playerId: number;
+  pledgeSs: number;
+  paintedSs: number;
+}
+
 export interface OrganisedRow {
   playerId: number;
   eventId: number;
@@ -80,11 +86,21 @@ export interface YearData {
   players: PlayerRow[];
   results: ResultRow[];
   paintings: PaintingRow[];
+  paintingChallenge: PaintingChallengeRow[];
+  /** Whole months in the window (11 for 1 January to a 1 December cutoff). */
+  months: number;
   organised: OrganisedRow[];
   rankings: RankingRow[];
   factionRanks: FactionRankRow[];
   achievements: AchievementRow[];
   teams: TeamRow[];
+}
+
+/** Whole calendar months from one yyyy-MM-dd to another, at least 1. */
+export function monthsBetween(start: string, end: string): number {
+  const [sy, sm] = start.split("-").map(Number) as [number, number];
+  const [ey, em] = end.split("-").map(Number) as [number, number];
+  return Math.max(1, (ey - sy) * 12 + (em - sm));
 }
 
 const ymd = (column: string) => sql<string>`to_char(${sql.ref(column)}, 'YYYY-MM-DD')`;
@@ -212,6 +228,12 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
 
   const teams = await fetchTeams(db, window);
 
+  const paintingChallenge = await db
+    .selectFrom("painting_challenge")
+    .where("year", "=", Number(start.slice(0, 4)))
+    .select(["player_id as playerId", "pledge_ss as pledgeSs", "painted_ss as paintedSs"])
+    .execute();
+
   const playerIds = new Set<number>([
     ...results.map((r) => r.playerId!),
     ...organised.map((o) => o.playerId),
@@ -252,6 +274,8 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
             },
     })),
     paintings: paintings.map((p) => ({ ...p, playerId: p.playerId! })),
+    paintingChallenge,
+    months: monthsBetween(start, end),
     organised,
     rankings,
     factionRanks: factionRanks.flatMap((f) => {

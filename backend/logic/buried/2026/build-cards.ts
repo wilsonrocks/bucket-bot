@@ -1,5 +1,6 @@
 import type { BuriedEvent, BuriedFaction, BuriedTeam, Card, PaintingAward } from "./cards";
-import type { PlayerRow, ResultRow, TeamRow, YearData } from "./queries";
+import { pledgeName } from "../../painting-challenge/pledges";
+import type { PaintingChallengeRow, PlayerRow, ResultRow, TeamRow, YearData } from "./queries";
 
 const groupBy = <T>(rows: T[], key: (row: T) => number) => {
   const map = new Map<number, T[]>();
@@ -50,6 +51,7 @@ interface PlayerInputs {
   player: PlayerRow;
   results: ResultRow[];
   paintings: YearData["paintings"];
+  paintingChallenge?: { entry: PaintingChallengeRow; months: number } | undefined;
   organised: YearData["organised"];
   rankings: YearData["rankings"];
   factionRanks: Map<string, number>;
@@ -170,6 +172,16 @@ export function buildCards(input: PlayerInputs): Card[] {
     }
   }
 
+  if (input.paintingChallenge) {
+    const { entry, months } = input.paintingChallenge;
+    cards.push({
+      key: "PAINTING_CHALLENGE",
+      pledge: { name: pledgeName(entry.pledgeSs), ss: entry.pledgeSs },
+      paintedSs: entry.paintedSs,
+      ssPerMonth: Math.round((entry.paintedSs / months) * 10) / 10,
+    });
+  }
+
   if (paintings.length > 0) {
     const awards = paintings.map(
       (p): PaintingAward => ({
@@ -237,17 +249,21 @@ export function buildAllDecks(data: YearData): Map<number, Card[]> {
     factionRanks.set(f.playerId, m);
   }
 
+  const challengeEntries = new Map(data.paintingChallenge.map((e) => [e.playerId, e]));
+
   const eventCounts = [...results.values()].map((rs) => new Set(rs.map((r) => r.eventId)).size);
 
   const decks = new Map<number, Card[]>();
   for (const player of data.players) {
     const playerResults = results.get(player.id) ?? [];
+    const challengeEntry = challengeEntries.get(player.id);
     decks.set(
       player.id,
       buildCards({
         player,
         results: playerResults,
         paintings: paintings.get(player.id) ?? [],
+        paintingChallenge: challengeEntry && { entry: challengeEntry, months: data.months },
         organised: organised.get(player.id) ?? [],
         rankings: rankings.get(player.id) ?? [],
         factionRanks: factionRanks.get(player.id) ?? new Map(),

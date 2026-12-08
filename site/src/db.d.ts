@@ -177,6 +177,14 @@ export interface PaintingCategory {
   tourney_id: number;
 }
 
+export interface PaintingChallenge {
+  painted_ss: Generated<number>;
+  player_id: number;
+  pledge_ss: number;
+  updated_at: Generated<Timestamp>;
+  year: number;
+}
+
 export interface PaintingWinner {
   category_id: number | null;
   description: string | null;
@@ -417,6 +425,7 @@ export interface DB {
   page: Page;
   page_version: PageVersion;
   painting_category: PaintingCategory;
+  painting_challenge: PaintingChallenge;
   painting_winner: PaintingWinner;
   pipeline_job_step: PipelineJobStep;
   player: Player;

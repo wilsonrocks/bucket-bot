@@ -1176,6 +1176,48 @@ export type PostBuriedYearsYearDmAll404 = {
   error: string;
 };
 
+export type GetPaintingChallengeYear200Item = {
+  player_id: number;
+  player_name: string;
+  pledge_ss: number;
+  painted_ss: number;
+  updated_at: string;
+};
+
+export type GetPaintingChallengeYear403 = {
+  error: string;
+};
+
+export type PutPaintingChallengeYearPlayerIdBody = {
+  pledge_ss: number;
+  /** @minimum 0 */
+  painted_ss: number;
+};
+
+export type PutPaintingChallengeYearPlayerId200 = {
+  message: string;
+};
+
+export type PutPaintingChallengeYearPlayerId403 = {
+  error: string;
+};
+
+export type PutPaintingChallengeYearPlayerId404 = {
+  error: string;
+};
+
+export type DeletePaintingChallengeYearPlayerId200 = {
+  message: string;
+};
+
+export type DeletePaintingChallengeYearPlayerId403 = {
+  error: string;
+};
+
+export type DeletePaintingChallengeYearPlayerId404 = {
+  error: string;
+};
+
 export type PostCreateTeamBody = {
   name: string;
   description?: string;

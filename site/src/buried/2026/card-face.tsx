@@ -376,6 +376,19 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
       )
     }
 
+    case 'PAINTING_CHALLENGE':
+      return (
+        <Face>
+          <Eyebrow>The painting challenge</Eyebrow>
+          <Big>{card.paintedSs}</Big>
+          <Line>soulstones of models painted.</Line>
+          <Line>That's {card.ssPerMonth} SS a month.</Line>
+          <Line small>
+            Pledged {card.pledge.name} ({card.pledge.ss} SS a month).
+          </Line>
+        </Face>
+      )
+
     // Just the count: each placing follows on its own card, with its photo.
     case 'PAINTING':
       return (
@@ -467,6 +480,7 @@ export function cardTitle(card: Card): string {
     case 'RANKING': return `Ranked #${card.finalRank}`
     case 'TEAM': return `My team: ${card.team.name}`
     case 'TEAM_REGIONS': return `${card.team.name} topped ${plural(card.regions.length, 'region')}`
+    case 'PAINTING_CHALLENGE': return `${card.paintedSs} SS painted in the painting challenge`
     case 'PAINTING': return plural(card.awards.length, 'painting award')
     case 'PAINTING_AWARD': return `${toOrdinal(card.award.position)} ${card.award.category} at ${card.award.event.name}`
     case 'ORGANISED': return `${plural(card.events.length, 'event')} organised`

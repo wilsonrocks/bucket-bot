@@ -9,6 +9,10 @@ import {
   usePostBuriedYearsYearGenerate as usePostBuriedYearsYearGenerateGenerated,
   usePostBuriedYearsYearDmTest as usePostBuriedYearsYearDmTestGenerated,
   usePostBuriedYearsYearDmAll as usePostBuriedYearsYearDmAllGenerated,
+  getGetPaintingChallengeYearQueryKey,
+  useGetPaintingChallengeYear as useGetPaintingChallengeYearGenerated,
+  usePutPaintingChallengeYearPlayerId as usePutPaintingChallengeYearPlayerIdGenerated,
+  useDeletePaintingChallengeYearPlayerId as useDeletePaintingChallengeYearPlayerIdGenerated,
   getGetAchievementsQueryKey,
   useGetAchievements as useGetAchievementsGenerated,
   usePutAchievementsId as usePutAchievementsIdGenerated,
@@ -1140,4 +1144,28 @@ export const usePostBuriedYearsYearDmTest = () =>
 export const usePostBuriedYearsYearDmAll = () =>
   usePostBuriedYearsYearDmAllGenerated({
     mutation: { onSuccess: useInvalidateBuriedYears() },
+  })
+
+// ── Painting challenge ─────────────────────────────────────────────────────
+
+export const useGetPaintingChallenge = (year: string) =>
+  useGetPaintingChallengeYearGenerated(year, {
+    // A 403 throws in customFetch, so only 200s get here.
+    query: { select: (res) => (res.status === 200 ? res.data : []) },
+  })
+
+const useInvalidatePaintingChallenge = () => {
+  const queryClient = useQueryClient()
+  return (_: unknown, { year }: { year: string }) =>
+    queryClient.invalidateQueries({ queryKey: getGetPaintingChallengeYearQueryKey(year) })
+}
+
+export const usePutPaintingChallenge = () =>
+  usePutPaintingChallengeYearPlayerIdGenerated({
+    mutation: { onSuccess: useInvalidatePaintingChallenge() },
+  })
+
+export const useDeletePaintingChallenge = () =>
+  useDeletePaintingChallengeYearPlayerIdGenerated({
+    mutation: { onSuccess: useInvalidatePaintingChallenge() },
   })
