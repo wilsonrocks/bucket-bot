@@ -1,95 +1,173 @@
-import { Children, isValidElement, type ReactNode } from 'react'
-import { toOrdinal } from '#/helpers/to-ordinal'
-import { textOn } from '#/helpers/text-on'
-import type { BuriedEvent, Card, SummaryCard } from './cards'
-import { cornerSuits, fateOf, SUIT_ICONS, SUITS, type Fate, type FateSuit } from './fate'
+import { Children, isValidElement, type ReactNode } from "react";
+import { toOrdinal } from "#/helpers/to-ordinal";
+import { textOn } from "#/helpers/text-on";
+import type { BuriedEvent, Card, SummaryCard } from "./cards";
+import {
+  cornerSuits,
+  fateOf,
+  SUIT_ICONS,
+  SUITS,
+  type Fate,
+  type FateSuit,
+} from "./fate";
 
 /**
  * The face of each 2026 card. All copy lives here.
  * Sizes use container-query units, so a card scales with the deck.
  */
 
-const INK = '#15110e'
+const INK = "#15110e";
 /** The card stock round the picture, where the corner indices sit. */
-export const STOCK = '#f4ecd8'
-const BONE = '#f1e9d8'
-const GOLD = '#c9a227'
-const MUTED = '#a89f8e'
-const BLOOD = '#9e1b1b'
+export const STOCK = "#f4ecd8";
+const BONE = "#f1e9d8";
+const GOLD = "#c9a227";
+const MUTED = "#a89f8e";
+const BLOOD = "#9e1b1b";
 /** Medal colours for 1st, 2nd and 3rd. */
-export const MEDALS: Record<number, string> = { 1: GOLD, 2: '#c4c8cf', 3: '#cd7f32' }
+export const MEDALS: Record<number, string> = {
+  1: GOLD,
+  2: "#c4c8cf",
+  3: "#cd7f32",
+};
 
-const ASSETS_URL = import.meta.env.VITE_ASSETS_URL
+const ASSETS_URL = import.meta.env.VITE_ASSETS_URL;
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n} ${n === 1 ? one : many}`;
 
 function Face({
   bg = INK,
   fg = BONE,
   children,
 }: {
-  bg?: string
-  fg?: string
-  children: ReactNode
+  bg?: string;
+  fg?: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="flex h-full w-full px-[3cqw]" style={{ background: bg, color: fg }}>
+    <div
+      className="flex h-full w-full px-[3cqw]"
+      style={{ background: bg, color: fg }}
+    >
       <div className="flex flex-1 flex-col justify-center px-[6cqw] py-[5cqw]">
         {reveal(children)}
       </div>
     </div>
-  )
+  );
 }
 
 // The stat itself (a <Big>, or anything marked data-stat) fades in first,
-// then, after a pause, the words one after another. Layout order is
-// unchanged; only the timing is.
-const REVEAL_START = 0.07
-const REVEAL_STEP = 0.17
-const STAT_PAUSE = 0.33
+// then, after a pause, the words one after another. Anything marked
+// data-late is a punchline: it waits a beat longer, after everything before
+// it. Layout order is unchanged; only the timing is.
+const REVEAL_START = 0.07;
+const REVEAL_STEP = 0.17;
+const STAT_PAUSE = 0.33;
+const LATE_PAUSE = 0.8;
 
 function reveal(children: ReactNode) {
-  const pieces = Children.toArray(children)
+  const pieces = Children.toArray(children);
+  const flag = (child: ReactNode, name: "data-stat" | "data-late") =>
+    isValidElement<Partial<Record<typeof name, boolean>>>(child) &&
+    child.props[name] === true;
   const isStat = pieces.map(
-    (child) => isValidElement<{ 'data-stat'?: boolean }>(child) && (child.type === Big || child.props['data-stat'] === true),
-  )
-  const stats = isStat.filter(Boolean).length
-  let wordAt = 0
-  let statAt = 0
+    (child) => (isValidElement(child) && child.type === Big) || flag(child, "data-stat"),
+  );
+  const stats = isStat.filter(Boolean).length;
+  let wordAt = 0;
+  let statAt = 0;
+  let late = 0;
   return pieces.map((child, i) => {
+    if (!isStat[i] && flag(child, "data-late")) late += LATE_PAUSE;
     const delay = isStat[i]
       ? REVEAL_START + statAt++ * REVEAL_STEP
-      : REVEAL_START + stats * REVEAL_STEP + STAT_PAUSE + wordAt++ * REVEAL_STEP
+      : REVEAL_START +
+        stats * REVEAL_STEP +
+        STAT_PAUSE +
+        late +
+        wordAt++ * REVEAL_STEP;
     return (
-      <div key={i} className="buried-fade" style={{ animationDelay: `${delay}s` }}>
+      <div
+        key={i}
+        className="buried-fade"
+        style={{ animationDelay: `${delay}s` }}
+      >
         {child}
       </div>
-    )
-  })
+    );
+  });
 }
 
-const Eyebrow = ({ children, color = MUTED }: { children: ReactNode; color?: string }) => (
-  <p className="mb-[1.5cqw] text-[5.5cqw] tracking-[0.12em] uppercase" style={{ color }}>
+const Eyebrow = ({
+  children,
+  color = MUTED,
+}: {
+  children: ReactNode;
+  color?: string;
+}) => (
+  <p
+    className="mb-[1.5cqw] text-[5.5cqw] tracking-[0.12em] uppercase"
+    style={{ color }}
+  >
     {children}
   </p>
-)
+);
 
-const Big = ({ children, size = 'text-[24cqw]' }: { children: ReactNode; size?: string }) => (
+const Big = ({
+  children,
+  size = "text-[24cqw]",
+}: {
+  children: ReactNode;
+  size?: string;
+}) => (
   <p className={`${size} leading-none font-black tracking-tight`}>{children}</p>
-)
+);
 
-const Line = ({ children, small = false }: { children: ReactNode; small?: boolean }) => (
-  <p className={`mt-[2cqw] font-bold leading-tight ${small ? 'text-[6cqw]' : 'text-[7cqw]'}`}>{children}</p>
-)
+const Line = ({
+  children,
+  small = false,
+  "data-late": late = false,
+}: {
+  children: ReactNode;
+  small?: boolean;
+  /** A punchline: reveal() fades it in a beat after the rest, and it sits further down. */
+  "data-late"?: boolean;
+}) => (
+  <p
+    className={`${late ? "mt-[6cqw]" : "mt-[2cqw]"} font-bold leading-tight ${small ? "text-[6cqw]" : "text-[7cqw]"}`}
+  >
+    {children}
+  </p>
+);
 
-function EventList({ events, showPlace = false, max = 5 }: { events: BuriedEvent[]; showPlace?: boolean; max?: number }) {
+function EventList({
+  events,
+  showPlace = false,
+  max = 5,
+}: {
+  events: BuriedEvent[];
+  showPlace?: boolean;
+  max?: number;
+}) {
   return (
     <ul className="mt-[3.5cqw] text-[5.5cqw]">
       {events.slice(0, max).map((e) => (
-        <li key={e.id} className="flex justify-between gap-[2cqw] border-b py-[1cqw]" style={{ borderColor: `${MUTED}40` }}>
-          <span className="truncate">{e.name}</span>
-          <span className="shrink-0 font-bold" style={{ color: (showPlace && e.place !== undefined && MEDALS[e.place]) || GOLD }}>
-            {showPlace && e.place !== undefined ? toOrdinal(e.place) : `${e.players} players`}
+        <li
+          key={e.id}
+          className="flex items-baseline justify-between gap-[2cqw] border-b py-[1cqw]"
+          style={{ borderColor: `${MUTED}40` }}
+        >
+          <span className="min-w-0 leading-tight break-words">{e.name}</span>
+          <span
+            className="shrink-0 font-bold"
+            style={{
+              color:
+                (showPlace && e.place !== undefined && MEDALS[e.place]) || GOLD,
+            }}
+          >
+            {showPlace && e.place !== undefined
+              ? toOrdinal(e.place)
+              : `${e.players} players`}
           </span>
         </li>
       ))}
@@ -99,21 +177,24 @@ function EventList({ events, showPlace = false, max = 5 }: { events: BuriedEvent
         </li>
       )}
     </ul>
-  )
+  );
 }
 
 export function summaryStats(card: SummaryCard): [string, string][] {
   const stats: [string, string][] = [
-    ['events', `${card.eventsPlayed}`],
-    ['games', `${card.gamesPlayed}`],
-  ]
-  if (card.finalRank !== undefined) stats.push(['ranking', `#${card.finalRank}`])
-  if (card.wins > 0) stats.push(['wins', `${card.wins}`])
-  if (card.podiums > 0) stats.push(['podiums', `${card.podiums}`])
-  if (card.paintingAwards > 0) stats.push(['painting awards', `${card.paintingAwards}`])
-  if (card.eventsOrganised > 0) stats.push(['events organised', `${card.eventsOrganised}`])
-  if (card.venues > 0) stats.push(['venues', `${card.venues}`])
-  return stats.slice(0, 6)
+    ["events", `${card.eventsPlayed}`],
+    ["games", `${card.gamesPlayed}`],
+  ];
+  if (card.finalRank !== undefined)
+    stats.push(["ranking", `#${card.finalRank}`]);
+  if (card.wins > 0) stats.push(["wins", `${card.wins}`]);
+  if (card.podiums > 0) stats.push(["podiums", `${card.podiums}`]);
+  if (card.paintingAwards > 0)
+    stats.push(["painting awards", `${card.paintingAwards}`]);
+  if (card.eventsOrganised > 0)
+    stats.push(["events organised", `${card.eventsOrganised}`]);
+  if (card.venues > 0) stats.push(["venues", `${card.venues}`]);
+  return stats.slice(0, 6);
 }
 
 /**
@@ -121,46 +202,68 @@ export function summaryStats(card: SummaryCard): [string, string][] {
  * of the card stock, and the card's own design as the picture in the middle.
  */
 export function CardFace({ card, year }: { card: Card; year: number }) {
-  const fate = fateOf(card)
+  const fate = fateOf(card);
   // The corners match the picture, except Jokers, which keep their red or black.
-  const colour = fate.value === undefined ? SUITS[fate.suit].colour : backgroundOf(card)
+  const colour =
+    fate.value === undefined ? SUITS[fate.suit].colour : backgroundOf(card);
   return (
     <div className="relative h-full w-full" style={{ background: STOCK }}>
-      <CornerIndex fate={fate} colour={colour} className="top-[2.4cqw] left-0" />
-      <CornerIndex fate={fate} colour={colour} className="right-0 bottom-[2.4cqw] rotate-180" />
+      <CornerIndex
+        fate={fate}
+        colour={colour}
+        className="top-[2.4cqw] left-0"
+      />
+      <CornerIndex
+        fate={fate}
+        colour={colour}
+        className="right-0 bottom-[2.4cqw] rotate-180"
+      />
       <div className="@container absolute inset-x-[15.75cqw] inset-y-0">
         <CardPicture card={card} year={year} />
       </div>
     </div>
-  )
+  );
 }
 
 // Corner values shrink as they get longer, to stay inside the side border.
-const VALUE_SIZE = ['text-[9cqw]', 'text-[7cqw]', 'text-[5cqw]']
+const VALUE_SIZE = ["text-[9cqw]", "text-[7cqw]", "text-[5cqw]"];
 
 /**
  * Every faction played, evenly spaced (however often each was played), under
  * a dark tint so the writing and the faction bars stay readable on top.
  */
 export function factionGradient(colours: string[]): string {
-  const stops = colours.length === 1 ? [colours[0], colours[0]] : colours
-  return `linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.5)), linear-gradient(160deg, ${stops.join(', ')})`
+  const stops = colours.length === 1 ? [colours[0], colours[0]] : colours;
+  return `linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.5)), linear-gradient(160deg, ${stops.join(", ")})`;
 }
 
 /** The picture's solid background colour, which the corners match. */
 function backgroundOf(card: Card): string {
   switch (card.key) {
-    case 'MOST_PLAYED_FACTION': return card.faction.hexCode
-    case 'EVENTS_WON': return BLOOD
-    case 'TEAM':
-    case 'TEAM_REGIONS': return card.team.brandColour ?? INK
-    default: return INK
+    case "MOST_PLAYED_FACTION":
+      return card.faction.hexCode;
+    case "EVENTS_WON":
+      return BLOOD;
+    case "TEAM":
+    case "TEAM_REGIONS":
+      return card.team.brandColour ?? INK;
+    default:
+      return INK;
   }
 }
 
-function CornerIndex({ fate, colour, className }: { fate: Fate; colour: string; className: string }) {
-  const suit = SUITS[fate.suit]
-  const label = fate.value === undefined ? suit.name : `${fate.value} of ${suit.name}`
+function CornerIndex({
+  fate,
+  colour,
+  className,
+}: {
+  fate: Fate;
+  colour: string;
+  className: string;
+}) {
+  const suit = SUITS[fate.suit];
+  const label =
+    fate.value === undefined ? suit.name : `${fate.value} of ${suit.name}`;
   return (
     <div
       className={`absolute flex w-[15.75cqw] flex-col items-center gap-[0.8cqw] ${className}`}
@@ -169,11 +272,15 @@ function CornerIndex({ fate, colour, className }: { fate: Fate; colour: string; 
       aria-label={label}
       title={label}
     >
-      <span className={`font-serif leading-none font-black ${VALUE_SIZE[Math.min(String(fate.value ?? 'J').length, 3) - 1]}`}>
-        {fate.value ?? 'J'}
+      <span
+        className={`font-serif leading-none font-black ${VALUE_SIZE[Math.min(String(fate.value ?? "J").length, 3) - 1]}`}
+      >
+        {fate.value ?? "J"}
       </span>
       {fate.value !== undefined ? (
-        cornerSuits(fate.suit).map((s) => <SuitIcon key={s} suit={s} className="w-[8.5cqw]" />)
+        cornerSuits(fate.suit).map((s) => (
+          <SuitIcon key={s} suit={s} className="w-[8.5cqw]" />
+        ))
       ) : (
         // The Red Joker carries every suit; the Black Joker none.
         <span className="flex flex-col items-center gap-[0.8cqw]">
@@ -183,7 +290,7 @@ function CornerIndex({ fate, colour, className }: { fate: Fate; colour: string; 
         </span>
       )}
     </div>
-  )
+  );
 }
 
 /**
@@ -191,136 +298,178 @@ function CornerIndex({ fate, colour, className }: { fate: Fate; colour: string; 
  * transparent, so it's used as a mask over currentColor rather than shown as is.
  */
 function SuitIcon({ suit, className }: { suit: FateSuit; className: string }) {
-  const src = SUIT_ICONS[suit]
+  const src = SUIT_ICONS[suit];
   return (
     <span
       aria-hidden
       data-suit={suit}
       className={`block aspect-[388/345] bg-current ${className}`}
-      style={{ mask: `url(${src}) center / contain no-repeat`, WebkitMask: `url(${src}) center / contain no-repeat` }}
+      style={{
+        mask: `url(${src}) center / contain no-repeat`,
+        WebkitMask: `url(${src}) center / contain no-repeat`,
+      }}
     />
-  )
+  );
 }
 
 function CardPicture({ card, year }: { card: Card; year: number }) {
   switch (card.key) {
-    case 'INTRO':
+    case "INTRO":
       return (
         <Face>
-          <Eyebrow>{year}, flipped</Eyebrow>
+          <Eyebrow>{year}, buried</Eyebrow>
           <Big>{card.gamesPlayed}</Big>
-          <Line>games across {plural(card.eventsPlayed, 'event')}.</Line>
+          <Line>games across {plural(card.eventsPlayed, "event")}.</Line>
           {card.percentile >= 50 ? (
             <Line small>More than {card.percentile}% of UK players.</Line>
           ) : card.eventsPlayed === 0 ? (
-            <Line small>You didn't flip a card at the table this year — but you kept the tables running.</Line>
+            <Line small>
+              You didn't flip a card at the table this year — but you kept the
+              tables running.
+            </Line>
           ) : (
             <Line small>Every flip counts. Let's see how they landed.</Line>
           )}
         </Face>
-      )
+      );
 
-    case 'MOST_PLAYED_FACTION': {
-      const fg = textOn(card.faction.hexCode)
+    case "MOST_PLAYED_FACTION": {
+      const fg = textOn(card.faction.hexCode);
       return (
         <Face bg={backgroundOf(card)} fg={fg}>
           <Eyebrow color={fg}>Your main faction</Eyebrow>
           <Big size="text-[14cqw]">{card.faction.name}</Big>
           <Line>
-            {plural(card.events, 'event')} — {Math.round(card.share * 100)}% of your year.
+            {plural(card.events, "event")} — {Math.round(card.share * 100)}% of
+            your year.
           </Line>
           <Line small>{card.faction.name} called. You answered.</Line>
         </Face>
-      )
+      );
     }
 
-    case 'FACTIONS': {
-      const max = Math.max(...card.factions.map((f) => f.events))
+    case "FACTIONS": {
+      const max = Math.max(...card.factions.map((f) => f.events));
       return (
         <Face bg={factionGradient(card.factions.map((f) => f.faction.hexCode))}>
           <Eyebrow color={BONE}>Spread your bets</Eyebrow>
           <Big size="text-[16cqw]">{card.factions.length} factions</Big>
-          <ul className="mt-[4cqw] space-y-[1.8cqw] text-[5.2cqw]">
+          <ul className="mt-[4cqw] space-y-[1.6cqw] text-[5cqw]">
             {card.factions.slice(0, 6).map((f) => (
-              <li key={f.faction.code} className="flex items-center gap-[2cqw]">
-                <span className="w-[32%] truncate font-bold">{f.faction.name}</span>
-                <span className="flex-1">
+              <li key={f.faction.code}>
+                <div className="flex items-baseline justify-between gap-[2cqw] leading-tight">
+                  <span className="min-w-0 font-bold break-words">
+                    {f.faction.name}
+                  </span>
                   <span
-                    className="block h-[4cqw] rounded-[1cqw]"
-                    style={{ background: f.faction.hexCode, width: `${(f.events / max) * 100}%` }}
-                  />
-                </span>
-                <span className="w-[18%] text-right" title={f.factionRank !== undefined ? `Ranked #${f.factionRank} Best ${f.faction.name}` : undefined}>
-                  {f.factionRank !== undefined ? `#${f.factionRank}` : plural(f.events, 'event')}
-                </span>
+                    className="shrink-0"
+                    title={
+                      f.factionRank !== undefined
+                        ? `Ranked #${f.factionRank} Best ${f.faction.name}`
+                        : undefined
+                    }
+                  >
+                    {f.factionRank !== undefined
+                      ? `#${f.factionRank}`
+                      : plural(f.events, "event")}
+                  </span>
+                </div>
+                <span
+                  className="mt-[0.8cqw] block h-[2.5cqw] rounded-[1cqw]"
+                  style={{
+                    background: f.faction.hexCode,
+                    width: `${(f.events / max) * 100}%`,
+                  }}
+                />
               </li>
             ))}
           </ul>
           {card.factions.some((f) => f.factionRank !== undefined) && (
-            <p className="mt-[3cqw] text-[5.5cqw] leading-tight opacity-85" style={{ color: BONE }}>
+            <p
+              className="mt-[3cqw] text-[5.5cqw] leading-tight opacity-85"
+              style={{ color: BONE }}
+            >
               # = your rank in that faction's Best-of ranking.
             </p>
           )}
         </Face>
-      )
+      );
     }
 
-    case 'VENUES':
+    case "VENUES":
       return (
         <Face>
           <Eyebrow>Have models, will travel</Eyebrow>
           <Big>{card.venues.length}</Big>
           <Line>
-            {card.venues.length === 1 ? 'venue' : 'venues'} across {plural(card.regions, 'region')}.
+            {card.venues.length === 1 ? "venue" : "venues"} across{" "}
+            {plural(card.regions, "region")}.
           </Line>
-          <Line small>{card.venues.slice(0, 4).map((v) => v.town).join(' · ')}</Line>
-        </Face>
-      )
 
-    case 'BIGGEST_EVENT':
+          <Line small>
+            {[...new Set(card.venues.map((v) => v.town))].join(" · ")}
+          </Line>
+
+          {card.areaSqMiles !== undefined && (
+            <Line small data-late>
+              If you were scoring Runic Binding, the area is{" "}
+              {card.areaSqMiles.toLocaleString("en-GB")} square miles of
+              Malifaux.
+            </Line>
+          )}
+        </Face>
+      );
+
+    case "BIGGEST_EVENT":
       return (
         <Face>
           <Eyebrow>Your biggest crowd</Eyebrow>
           <Big>{card.event.players}</Big>
           <Line>players at {card.event.name}.</Line>
-          {card.event.place !== undefined && <Line small>You finished {toOrdinal(card.event.place)}.</Line>}
+          {card.event.place !== undefined && (
+            <Line small>You finished {toOrdinal(card.event.place)}.</Line>
+          )}
         </Face>
-      )
+      );
 
-    case 'PODIUMS':
+    case "PODIUMS":
       return (
         <Face>
           <Eyebrow>On the podium</Eyebrow>
           <Big>{card.events.length}</Big>
-          <Line>top-three {card.events.length === 1 ? 'finish' : 'finishes'}.</Line>
+          <Line>
+            top-three {card.events.length === 1 ? "finish" : "finishes"}.
+          </Line>
           <EventList events={card.events} showPlace />
         </Face>
-      )
+      );
 
-    case 'EVENTS_WON':
+    case "EVENTS_WON":
       return (
         <Face bg={backgroundOf(card)}>
           <Eyebrow color={GOLD}>Undefeated? Close enough.</Eyebrow>
           <Big>{card.events.length}</Big>
-          <Line>{card.events.length === 1 ? 'event won.' : 'events won.'}</Line>
+          <Line>{card.events.length === 1 ? "event won." : "events won."}</Line>
           <EventList events={card.events} />
         </Face>
-      )
+      );
 
-    case 'RANKING':
+    case "RANKING":
       return (
         <Face>
           <Eyebrow>Rolling year ranking</Eyebrow>
           <Big>#{card.finalRank}</Big>
           <Line>of {card.totalPlayers} ranked players.</Line>
-          {card.bestRank < card.finalRank && <Line small>Peaked at #{card.bestRank}.</Line>}
+          {card.bestRank < card.finalRank && (
+            <Line small>Peaked at #{card.bestRank}.</Line>
+          )}
         </Face>
-      )
+      );
 
-    case 'TEAM': {
-      const bg = backgroundOf(card)
-      const fg = textOn(bg, BONE)
-      const { team } = card
+    case "TEAM": {
+      const bg = backgroundOf(card);
+      const fg = textOn(bg, BONE);
+      const { team } = card;
       return (
         <Face bg={bg} fg={fg}>
           <Eyebrow color={fg}>Your team</Eyebrow>
@@ -343,40 +492,50 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
             <Line>
               Ranked #{card.rank}
               {card.totalTeams !== undefined && ` of ${card.totalTeams} teams`}
-              {card.points !== undefined && ` · ${Math.round(card.points)} points`}
+              {card.points !== undefined &&
+                ` · ${Math.round(card.points)} points`}
             </Line>
           )}
           <Line small>
-            {plural(card.members, 'player')}
-            {card.isCaptain ? ", and you're the captain." : '.'}
+            {plural(card.members, "player")}
+            {card.isCaptain ? ", and you're the captain." : "."}
           </Line>
         </Face>
-      )
+      );
     }
 
-    case 'TEAM_REGIONS': {
-      const bg = backgroundOf(card)
-      const fg = textOn(bg, BONE)
+    case "TEAM_REGIONS": {
+      const bg = backgroundOf(card);
+      const fg = textOn(bg, BONE);
       return (
         <Face bg={bg} fg={fg}>
           <Eyebrow color={fg}>Top of the map</Eyebrow>
           <Big>{card.regions.length}</Big>
           <Line>
-            {card.regions.length === 1 ? 'region' : 'regions'} where {card.team.name} scored the most points.
+            {card.regions.length === 1 ? "region" : "regions"} where{" "}
+            {card.team.name} scored the most points.
           </Line>
           <ul className="mt-[3.5cqw] text-[5.5cqw]">
             {card.regions.slice(0, 6).map((r) => (
-              <li key={r.name} className="flex justify-between gap-[2cqw] border-b py-[1cqw]" style={{ borderColor: `${fg}40` }}>
-                <span className="truncate">{r.name}</span>
-                <span className="shrink-0 font-bold">{Math.round(r.points)} pts</span>
+              <li
+                key={r.name}
+                className="flex items-baseline justify-between gap-[2cqw] border-b py-[1cqw]"
+                style={{ borderColor: `${fg}40` }}
+              >
+                <span className="min-w-0 leading-tight break-words">
+                  {r.name}
+                </span>
+                <span className="shrink-0 font-bold">
+                  {Math.round(r.points)} pts
+                </span>
               </li>
             ))}
           </ul>
         </Face>
-      )
+      );
     }
 
-    case 'PAINTING_CHALLENGE':
+    case "PAINTING_CHALLENGE":
       return (
         <Face>
           <Eyebrow>The painting challenge</Eyebrow>
@@ -387,20 +546,22 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
             Pledged {card.pledge.name} ({card.pledge.ss} SS a month).
           </Line>
         </Face>
-      )
+      );
 
     // Just the count: each placing follows on its own card, with its photo.
-    case 'PAINTING':
+    case "PAINTING":
       return (
         <Face>
           <Eyebrow>Brush with greatness</Eyebrow>
           <Big>{card.awards.length}</Big>
-          <Line>{card.awards.length === 1 ? 'painting award.' : 'painting awards.'}</Line>
+          <Line>
+            {card.awards.length === 1 ? "painting award." : "painting awards."}
+          </Line>
         </Face>
-      )
+      );
 
-    case 'PAINTING_AWARD': {
-      const { award } = card
+    case "PAINTING_AWARD": {
+      const { award } = card;
       return (
         <Face>
           <Eyebrow>Brush with greatness</Eyebrow>
@@ -411,80 +572,120 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
               className="mb-[3cqw] max-h-[52cqw] self-start rounded-[2cqw] object-cover"
             />
           )}
-          <Big size={award.paintingImageKey ? 'text-[13cqw]' : 'text-[24cqw]'}>{toOrdinal(award.position)}</Big>
+          <Big size={award.paintingImageKey ? "text-[13cqw]" : "text-[24cqw]"}>
+            {toOrdinal(award.position)}
+          </Big>
           <Line>{award.category}.</Line>
-          <Line small>{award.model ? `${award.model} · ${award.event.name}` : award.event.name}</Line>
+          <Line small>
+            {award.model
+              ? `${award.model} · ${award.event.name}`
+              : award.event.name}
+          </Line>
         </Face>
-      )
+      );
     }
 
-    case 'ORGANISED':
+    case "ORGANISED":
       return (
         <Face>
           <Eyebrow>Behind the table</Eyebrow>
           <Big>{card.events.length}</Big>
           <Line>
-            {card.events.length === 1 ? 'event' : 'events'} organised for {plural(card.playersHosted, 'player')}.
+            {card.events.length === 1 ? "event" : "events"} organised for{" "}
+            {plural(card.playersHosted, "player")}.
           </Line>
           <Line small>Thank you. Seriously.</Line>
         </Face>
-      )
+      );
 
-    case 'ACHIEVEMENTS':
+    case "ACHIEVEMENTS":
       return (
         <Face>
           <Eyebrow>Unlocked</Eyebrow>
           <Big>{card.achievements.length}</Big>
-          <Line>{card.achievements.length === 1 ? 'achievement earned.' : 'achievements earned.'}</Line>
-          <Line small>{card.achievements.slice(0, 5).map((a) => a.name).join(' · ')}</Line>
+          <Line>
+            {card.achievements.length === 1
+              ? "achievement earned."
+              : "achievements earned."}
+          </Line>
+          <Line small>
+            {card.achievements
+              .slice(0, 5)
+              .map((a) => a.name)
+              .join(" · ")}
+          </Line>
         </Face>
-      )
+      );
 
-    case 'SUMMARY':
+    case "SUMMARY":
       return (
         <Face>
           <Eyebrow>
             {card.playerName}'s {year}
           </Eyebrow>
-          <dl data-stat className="mt-[2cqw] grid grid-cols-2 gap-x-[4cqw] gap-y-[4cqw]">
+          <dl
+            data-stat
+            className="mt-[2cqw] grid grid-cols-2 gap-x-[4cqw] gap-y-[4cqw]"
+          >
             {summaryStats(card).map(([label, value]) => (
               <div key={label} className="flex flex-col-reverse">
                 <dt className="text-[5.5cqw]" style={{ color: MUTED }}>
                   {label}
                 </dt>
-                <dd className="text-[11cqw] leading-none font-black">{value}</dd>
+                <dd className="text-[11cqw] leading-none font-black">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
           {card.topFaction && (
             <p className="mt-[5cqw] flex items-center gap-[2cqw] text-[6.2cqw] font-bold">
-              <span className="inline-block size-[4cqw] rounded-full" style={{ background: card.topFaction.hexCode }} />
+              <span
+                className="inline-block size-[4cqw] rounded-full"
+                style={{ background: card.topFaction.hexCode }}
+              />
               {card.topFaction.name}
             </p>
           )}
         </Face>
-      )
+      );
   }
 }
 
 /** Short label per card, for aria and page titles. */
 export function cardTitle(card: Card): string {
   switch (card.key) {
-    case 'INTRO': return 'My year in games'
-    case 'MOST_PLAYED_FACTION': return `My faction: ${card.faction.name}`
-    case 'FACTIONS': return plural(card.factions.length, 'faction')
-    case 'VENUES': return plural(card.venues.length, 'venue')
-    case 'BIGGEST_EVENT': return `My biggest event: ${card.event.name}`
-    case 'PODIUMS': return plural(card.events.length, 'podium')
-    case 'EVENTS_WON': return `${plural(card.events.length, 'event')} won`
-    case 'RANKING': return `Ranked #${card.finalRank}`
-    case 'TEAM': return `My team: ${card.team.name}`
-    case 'TEAM_REGIONS': return `${card.team.name} topped ${plural(card.regions.length, 'region')}`
-    case 'PAINTING_CHALLENGE': return `${card.paintedSs} SS painted in the painting challenge`
-    case 'PAINTING': return plural(card.awards.length, 'painting award')
-    case 'PAINTING_AWARD': return `${toOrdinal(card.award.position)} ${card.award.category} at ${card.award.event.name}`
-    case 'ORGANISED': return `${plural(card.events.length, 'event')} organised`
-    case 'ACHIEVEMENTS': return plural(card.achievements.length, 'achievement')
-    case 'SUMMARY': return 'My year, Buried'
+    case "INTRO":
+      return "My year in games";
+    case "MOST_PLAYED_FACTION":
+      return `My faction: ${card.faction.name}`;
+    case "FACTIONS":
+      return plural(card.factions.length, "faction");
+    case "VENUES":
+      return plural(card.venues.length, "venue");
+    case "BIGGEST_EVENT":
+      return `My biggest event: ${card.event.name}`;
+    case "PODIUMS":
+      return plural(card.events.length, "podium");
+    case "EVENTS_WON":
+      return `${plural(card.events.length, "event")} won`;
+    case "RANKING":
+      return `Ranked #${card.finalRank}`;
+    case "TEAM":
+      return `My team: ${card.team.name}`;
+    case "TEAM_REGIONS":
+      return `${card.team.name} topped ${plural(card.regions.length, "region")}`;
+    case "PAINTING_CHALLENGE":
+      return `${card.paintedSs} SS painted in the painting challenge`;
+    case "PAINTING":
+      return plural(card.awards.length, "painting award");
+    case "PAINTING_AWARD":
+      return `${toOrdinal(card.award.position)} ${card.award.category} at ${card.award.event.name}`;
+    case "ORGANISED":
+      return `${plural(card.events.length, "event")} organised`;
+    case "ACHIEVEMENTS":
+      return plural(card.achievements.length, "achievement");
+    case "SUMMARY":
+      return "My year, Buried";
   }
 }

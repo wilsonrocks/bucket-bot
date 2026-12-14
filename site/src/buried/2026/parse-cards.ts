@@ -54,7 +54,8 @@ const GUARDS: { [K in CardKey]: (c: Obj) => boolean } = {
     ),
   VENUES: (c) =>
     arrayOf(c.venues, (v): v is Obj => isObj(v) && isStr(v.name) && isStr(v.town) && isNum(v.events), 1) &&
-    isNum(c.regions),
+    isNum(c.regions) &&
+    optional(c.areaSqMiles, isNum),
   BIGGEST_EVENT: (c) => isEvent(c.event),
   PODIUMS: (c) => arrayOf(c.events, isEvent, 1),
   EVENTS_WON: (c) => arrayOf(c.events, isEvent, 1),

@@ -44,6 +44,8 @@ export interface VenuesCard {
   key: 'VENUES'
   venues: { name: string; town: string; events: number }[]
   regions: number
+  /** Square miles inside the convex hull of the venues; absent below three venues or in a straight line. */
+  areaSqMiles?: number
 }
 
 export interface BiggestEventCard {

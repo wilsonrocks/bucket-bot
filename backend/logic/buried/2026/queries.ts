@@ -14,7 +14,14 @@ export interface ResultRow {
   place: number | null;
   rounds: number;
   faction: BuriedFaction;
-  venue: { id: number; name: string; town: string; regionId: number | null } | null;
+  venue: {
+    id: number;
+    name: string;
+    town: string;
+    regionId: number | null;
+    /** WGS84, from venue.geom; null if the venue was never geocoded. */
+    location: { lat: number; lng: number } | null;
+  } | null;
 }
 
 export interface PaintingRow {
@@ -137,6 +144,8 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
           "venue.name as venueName",
           "venue.town as venueTown",
           "venue.region_id as regionId",
+          sql<number | null>`ST_Y(${sql.ref("venue.geom")})`.as("venueLat"),
+          sql<number | null>`ST_X(${sql.ref("venue.geom")})`.as("venueLng"),
         ])
         .orderBy("tourney.date")
         .orderBy("tourney.id")
@@ -271,6 +280,7 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
               name: (r.venueName ?? r.venueTown!).trim(),
               town: r.venueTown!.trim(),
               regionId: r.regionId,
+              location: r.venueLat === null || r.venueLng === null ? null : { lat: r.venueLat, lng: r.venueLng },
             },
     })),
     paintings: paintings.map((p) => ({ ...p, playerId: p.playerId! })),

@@ -7,8 +7,10 @@ import { monthsBetween, type ResultRow, type TeamRow, type YearData } from "./qu
 
 const RES = { code: "RESSERS", name: "Resurrectionists", hexCode: "#469a44" };
 const GLD = { code: "GUILD", name: "Guild", hexCode: "#cf1e24" };
-const VENUE_A = { id: 1, name: "Venue A", town: "Town A", regionId: 1 };
-const VENUE_B = { id: 2, name: "Venue B", town: "Town B", regionId: 2 };
+const VENUE_A = { id: 1, name: "Venue A", town: "Town A", regionId: 1, location: { lat: 52.2565, lng: -1.1626 } };
+const VENUE_B = { id: 2, name: "Venue B", town: "Town B", regionId: 2, location: { lat: 51.4816, lng: -3.1791 } };
+const VENUE_C = { id: 3, name: "Venue C", town: "Town C", regionId: 3, location: { lat: 53.4106, lng: -2.1575 } };
+const VENUE_UNMAPPED = { id: 4, name: "Venue D", town: "Town D", regionId: 3, location: null };
 
 let nextEvent = 100;
 const result = (over: Partial<ResultRow> = {}): ResultRow => ({
@@ -64,6 +66,28 @@ describe("buildCards", () => {
   test("leaves out cards that would be empty", () => {
     const cards = buildCards({ ...emptyInputs, results: [result()] });
     expect(keys(cards)).toEqual(["INTRO", "MOST_PLAYED_FACTION", "VENUES", "SUMMARY"]);
+  });
+
+  test("venues card gives the area inside the venues once there are three", () => {
+    const two = buildCards({ ...emptyInputs, results: [result(), result({ venue: VENUE_B })] });
+    expect(find(two, "VENUES")).not.toHaveProperty("areaSqMiles");
+
+    const three = buildCards({
+      ...emptyInputs,
+      results: [result(), result({ venue: VENUE_B }), result({ venue: VENUE_C }), result({ venue: VENUE_A })],
+    });
+    // Daventry, Cardiff, Stockport: PostGIS (ellipsoidal) makes it 4,562.
+    expect(find(three, "VENUES")!.areaSqMiles).toBeGreaterThan(4_400);
+    expect(find(three, "VENUES")!.areaSqMiles).toBeLessThan(4_700);
+  });
+
+  test("venues without coordinates count as venues but not towards the area", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      results: [result(), result({ venue: VENUE_B }), result({ venue: VENUE_UNMAPPED })],
+    });
+    expect(find(cards, "VENUES")!.venues).toHaveLength(3);
+    expect(find(cards, "VENUES")).not.toHaveProperty("areaSqMiles");
   });
 
   test("intro and summary totals", () => {

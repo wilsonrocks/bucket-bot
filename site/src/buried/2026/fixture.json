@@ -12,9 +12,11 @@
     "key": "VENUES",
     "venues": [
       { "name": "Battlefield Hobbies", "town": "Daventry", "events": 2 },
-      { "name": "Firestorm Games", "town": "Cardiff", "events": 1 }
+      { "name": "Firestorm Games", "town": "Cardiff", "events": 1 },
+      { "name": "Element Games", "town": "Stockport", "events": 1 }
     ],
-    "regions": 2
+    "regions": 3,
+    "areaSqMiles": 4492
   },
   { "key": "BIGGEST_EVENT", "event": { "id": 40, "name": "UK Nationals 2026", "date": "2026-11-07", "players": 56, "place": 2 } },
   {

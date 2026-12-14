@@ -82,6 +82,8 @@ export const venuesCard = z.object({
   key: z.literal(CardKey.VENUES),
   venues: z.array(z.object({ name: z.string(), town: z.string(), events: z.number() })),
   regions: z.number(),
+  /** Square miles inside the convex hull of the venues; absent below three venues or in a straight line. */
+  areaSqMiles: z.number().optional(),
 });
 
 export const biggestEventCard = z.object({

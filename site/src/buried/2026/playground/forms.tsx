@@ -102,6 +102,7 @@ export const FORMS: Forms = {
     return (
       <>
         <NumberField label="Regions" value={value.regions} onChange={(regions) => set({ regions })} />
+        <NumberField label="Area (sq mi)" optional value={value.areaSqMiles} onChange={(areaSqMiles) => set({ areaSqMiles })} />
         <ListField
           label="Venues"
           items={value.venues}

@@ -1,4 +1,5 @@
 import type { BuriedEvent, BuriedFaction, BuriedTeam, Card, PaintingAward } from "./cards";
+import { hullAreaSqMiles, type LatLng } from "./area";
 import { pledgeName } from "../../painting-challenge/pledges";
 import type { PaintingChallengeRow, PlayerRow, ResultRow, TeamRow, YearData } from "./queries";
 
@@ -112,19 +113,30 @@ export function buildCards(input: PlayerInputs): Card[] {
     });
   }
 
-  const venues = new Map<number, { name: string; town: string; events: number; regionId: number | null }>();
+  const venues = new Map<
+    number,
+    { name: string; town: string; events: number; regionId: number | null; location: LatLng | null }
+  >();
   for (const r of results) {
     if (!r.venue) continue;
-    const v = venues.get(r.venue.id) ?? { name: r.venue.name, town: r.venue.town, events: 0, regionId: r.venue.regionId };
+    const v = venues.get(r.venue.id) ?? {
+      name: r.venue.name,
+      town: r.venue.town,
+      events: 0,
+      regionId: r.venue.regionId,
+      location: r.venue.location,
+    };
     v.events += 1;
     venues.set(r.venue.id, v);
   }
   if (venues.size > 0) {
     const sorted = [...venues.values()].sort((a, b) => b.events - a.events);
+    const areaSqMiles = hullAreaSqMiles(sorted.flatMap((v) => (v.location ? [v.location] : [])));
     cards.push({
       key: "VENUES",
       venues: sorted.map(({ name, town, events }) => ({ name, town, events })),
       regions: new Set(sorted.flatMap((v) => (v.regionId === null ? [] : [v.regionId]))).size,
+      ...(areaSqMiles > 0 ? { areaSqMiles } : {}),
     });
   }
 
