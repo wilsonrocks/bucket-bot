@@ -260,6 +260,16 @@ describe('CardFace', () => {
     }
   })
 
+  test.each([
+    [3, 'recruit 2 more'],
+    [5, null],
+  ])('a team card with %i members suggests recruiting: %s', (members, expected) => {
+    const team: Card = { key: 'TEAM', team: { id: 1, name: 'T' }, isCaptain: false, members }
+    const { container } = render(<CardFace card={team} year={2026} />)
+    if (expected) expect(container.textContent).toContain(expected)
+    else expect(container.textContent).not.toContain('recruit')
+  })
+
   test('the summary is the Red Joker', () => {
     const { getAllByRole } = render(<CardFace card={cards.find((c) => c.key === 'SUMMARY') as Card} year={2026} />)
     const corners = getAllByRole('img', { name: 'Red Joker' })

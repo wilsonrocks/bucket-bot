@@ -32,6 +32,9 @@ export const MEDALS: Record<number, string> = {
 
 const ASSETS_URL = import.meta.env.VITE_ASSETS_URL;
 
+/** Team ranking points are the sum of the top this-many members' points (backend topPlayersPerTeam). */
+const TEAM_SCORING_SIZE = 5;
+
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
 
@@ -71,7 +74,8 @@ function reveal(children: ReactNode) {
     isValidElement<Partial<Record<typeof name, boolean>>>(child) &&
     child.props[name] === true;
   const isStat = pieces.map(
-    (child) => (isValidElement(child) && child.type === Big) || flag(child, "data-stat"),
+    (child) =>
+      (isValidElement(child) && child.type === Big) || flag(child, "data-stat"),
   );
   const stats = isStat.filter(Boolean).length;
   let wordAt = 0;
@@ -500,6 +504,12 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
             {plural(card.members, "player")}
             {card.isCaptain ? ", and you're the captain." : "."}
           </Line>
+          {card.members < TEAM_SCORING_SIZE && (
+            <Line small>
+              Try to recruit at least {TEAM_SCORING_SIZE - card.members} more to
+              help get the most points in 2027.
+            </Line>
+          )}
         </Face>
       );
     }
