@@ -389,7 +389,7 @@ function CardBack({ year, playerName, imageKey }: { year: number; playerName: st
         className="flex flex-1 flex-col items-center justify-center gap-[4cqw] rounded-[3cqw] border-[0.4cqw] text-center"
         style={{
           borderColor: '#c9a227',
-          backgroundColor: '#15110e',
+          backgroundColor: '#0f1c33',
           color: '#f1e9d8',
           backgroundImage:
             'repeating-linear-gradient(45deg, #c9a22714 0 2px, transparent 2px 22px), repeating-linear-gradient(-45deg, #c9a22714 0 2px, transparent 2px 22px)',
