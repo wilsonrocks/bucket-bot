@@ -75,7 +75,8 @@ export function Deck<C extends DeckCard>(props: DeckProps<C>) {
     (to: number) => {
       const clamped = Math.max(-1, Math.min(cards.length - 1, to))
       if (clamped === index) return
-      setMove(reducedMotion ? null : { id: ++moveId.current, from: index, to: clamped })
+      // Only a single step flies; a jump from the progress bar just lands, like starting again.
+      setMove(reducedMotion || Math.abs(clamped - index) !== 1 ? null : { id: ++moveId.current, from: index, to: clamped })
       onChange(clamped)
     },
     [cards, index, onChange, reducedMotion],
@@ -106,10 +107,22 @@ export function Deck<C extends DeckCard>(props: DeckProps<C>) {
     <div
       className="mx-auto flex w-full max-w-[min(100%,calc((100dvh-12rem)*0.8))] flex-col items-center gap-3 md:max-w-[min(100%,calc((100dvh-13rem)*1.6+2rem))]"
     >
-      {/* Story-style progress */}
-      <div className="flex w-full gap-1" aria-hidden>
-        {cards.map((_, i) => (
-          <span key={i} className={`h-1 flex-1 rounded-full transition-colors ${i <= index ? 'bg-foreground' : 'bg-muted'}`} />
+      {/* Story-style progress: each segment jumps to its card. */}
+      <div className="-my-1.5 flex w-full gap-1">
+        {cards.map((card, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => go(i)}
+            className="group flex-1 cursor-pointer py-1.5"
+            aria-label={`Go to card ${cardLabel(cards, i, props.cardTitle)}`}
+            aria-current={i === index ? 'step' : undefined}
+            title={props.cardTitle(card)}
+          >
+            <span
+              className={`block h-1 rounded-full transition-colors md:h-1.5 ${i <= index ? 'bg-foreground group-hover:bg-foreground/80' : 'bg-muted group-hover:bg-foreground/30'}`}
+            />
+          </button>
         ))}
       </div>
 
