@@ -5,7 +5,6 @@ import { Image } from '#/components/image'
 import { SITE_NAME, SITE_URL, absoluteUrl, jsonLd, seo } from '#/helpers/seo'
 import type { SportsTeam, WithContext } from 'schema-dts'
 import { SortableTh, useTableSort } from '#/components/sortable-table'
-import { RecruitNotice } from '#/components/recruit-notice'
 
 function teamLogoUrl(imageKey: string | null | undefined): string | undefined {
   if (!imageKey) return undefined
@@ -87,7 +86,6 @@ function RouteComponent() {
           className="mb-4 h-auto max-w-[400px] rounded-sm object-contain"
         />
       )}
-      <RecruitNotice memberCount={rows.length} />
       <table className="mt-4 min-w-full text-sm tabular-nums">
         <thead>
           <tr className="border-b border-border text-left">
