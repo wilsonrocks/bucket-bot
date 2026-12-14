@@ -14,6 +14,12 @@ const groupBy = <T>(rows: T[], key: (row: T) => number) => {
   return map;
 };
 
+const TIER_ORDER = ["NATIONALS", "GT", "EVENT"];
+const tierRank = (tier: string) => {
+  const i = TIER_ORDER.indexOf(tier);
+  return i === -1 ? TIER_ORDER.length : i;
+};
+
 const toEvent = (r: ResultRow): BuriedEvent => ({
   id: r.eventId,
   name: r.eventName,
@@ -147,8 +153,11 @@ export function buildCards(input: PlayerInputs): Card[] {
 
   // Podiums only earns its own card when it says more than the wins card would.
   if (podiums.length > wins.length) {
-    // Golds first, bronzes last; the sort is stable, so each medal keeps its date order.
-    const byMedal = [...podiums].sort((a, b) => a.place! - b.place!);
+    // Golds first, bronzes last; within a medal Nationals, then GTs, then events.
+    // The sort is stable, so ties keep their date order.
+    const byMedal = [...podiums].sort(
+      (a, b) => a.place! - b.place! || tierRank(a.tier) - tierRank(b.tier),
+    );
     cards.push({ key: "PODIUMS", events: byMedal.map(toEvent) });
   }
 

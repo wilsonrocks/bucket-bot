@@ -21,6 +21,7 @@ const result = (over: Partial<ResultRow> = {}): ResultRow => ({
   players: 10,
   place: 5,
   rounds: 3,
+  tier: "EVENT",
   faction: RES,
   venue: VENUE_A,
   ...over,
@@ -130,6 +131,26 @@ describe("buildCards", () => {
       results: [result({ place: 3 }), result({ place: 1 }), result({ place: 2 }), result({ place: 3 }), result({ place: 1 })],
     });
     expect(find(cards, "PODIUMS")!.events.map((e) => e.place)).toEqual([1, 1, 2, 3, 3]);
+  });
+
+  test("podiums card ranks Nationals, then GTs, then events within each medal", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      results: [
+        result({ place: 2, eventName: "Event silver" }),
+        result({ place: 3, eventName: "GT bronze", tier: "GT" }),
+        result({ place: 2, eventName: "Nationals silver", tier: "NATIONALS" }),
+        result({ place: 1, eventName: "Event gold" }),
+        result({ place: 2, eventName: "GT silver", tier: "GT" }),
+      ],
+    });
+    expect(find(cards, "PODIUMS")!.events.map((e) => e.name)).toEqual([
+      "Event gold",
+      "Nationals silver",
+      "GT silver",
+      "Event silver",
+      "GT bronze",
+    ]);
   });
 
   test("team card only for a player in a team, regions card only when the team led one", () => {

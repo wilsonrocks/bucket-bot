@@ -13,6 +13,8 @@ export interface ResultRow {
   players: number;
   place: number | null;
   rounds: number;
+  /** tier.code: EVENT, GT or NATIONALS */
+  tier: string;
   faction: BuriedFaction;
   venue: {
     id: number;
@@ -137,6 +139,7 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
           "tourney.number_of_players as players",
           "result.place",
           "result.rounds_played as rounds",
+          sql<string>`coalesce(${sql.ref("tourney.tier_code")}, 'EVENT')`.as("tier"),
           "faction.name_code as factionCode",
           "faction.name as factionName",
           "faction.hex_code as factionHex",
@@ -271,6 +274,7 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
       players: r.players,
       place: r.place,
       rounds: r.rounds,
+      tier: r.tier,
       faction: { code: r.factionCode, name: r.factionName, hexCode: r.factionHex },
       venue:
         r.venueId === null
