@@ -16,6 +16,7 @@ import {
   type FateSuit,
 } from "./fate";
 import {
+  ALL_FACTION_COLOURS,
   BONE,
   cardColour,
   GOLD,
@@ -274,9 +275,11 @@ export function factionGradient(colours: string[]): string {
 
 /**
  * The picture's background colour, which the corners match: its suit's
- * colour, unless the card has a colour of its own. Jokers stay ink.
+ * colour, unless the card has a colour of its own. The summary, the card
+ * most often shared, runs through every faction; other Jokers stay ink.
  */
 function backgroundOf(card: Card, { suit }: Fate): string {
+  if (card.key === "SUMMARY") return factionGradient(ALL_FACTION_COLOURS);
   if (card.key === "MOST_PLAYED_FACTION")
     return cardColour(card.faction.hexCode);
   return suit === "RED_JOKER" || suit === "BLACK_JOKER"

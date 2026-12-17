@@ -12,6 +12,9 @@ export const WHITE = '#ffffff'
 export const GOLD = '#c9a227'
 export const MUTED = '#a89f8e'
 
+/** Every faction's colour (faction.hex_code), round the colour wheel: Guild, Ten Thunders, Outcasts, Bayou, Ressers, Explorers, Arcanists, Neverborn. */
+export const ALL_FACTION_COLOURS = ['#cf1e24', '#ee6626', '#cdae1c', '#996431', '#469a44', '#009797', '#0089c8', '#8558a5']
+
 /** Text on a card face must reach WCAG AA for normal text. */
 export const MIN_CONTRAST = 4.5
 

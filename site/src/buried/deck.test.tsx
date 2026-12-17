@@ -7,7 +7,7 @@ import fixture from './2026/fixture.json'
 import { CardFace, cardTitle, factionGradient, MEDALS } from './2026/card-face'
 import type { Card } from './2026/cards'
 import { FATE_SUITS, SUITS } from './2026/fate'
-import { cardColour } from './2026/palette'
+import { ALL_FACTION_COLOURS, cardColour } from './2026/palette'
 import { parseCards } from './2026/parse-cards'
 import { Deck, indexOfCard } from './deck'
 
@@ -247,11 +247,13 @@ describe('CardFace', () => {
     }
   })
 
-  test('the summary, a Joker, stays ink', () => {
+  test('the summary, a Joker, runs through every faction', () => {
     const card = cards.find((c) => c.key === 'SUMMARY') as Card
     const { container } = render(<CardFace card={card} year={2026} index={0} />)
-    const panels = [...container.querySelectorAll<HTMLElement>('[style]')].map((el) => el.style.backgroundColor)
-    expect(panels).toContain(toRgb('#15110e'))
+    const panels = [...container.querySelectorAll<HTMLElement>('[style]')].map((el) => el.style.background)
+    const gradient = panels.find((b) => b.includes('linear-gradient(160deg'))
+    expect(gradient).toBeDefined()
+    for (const colour of ALL_FACTION_COLOURS) expect(gradient).toContain(toRgb(colour))
   })
 
   test('every card is a Fate Deck card, with matching indices in two corners', () => {
