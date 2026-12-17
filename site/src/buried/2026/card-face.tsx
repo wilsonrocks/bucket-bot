@@ -490,7 +490,7 @@ function CardPicture({
     case "EVENTS_WON":
       return (
         <Face bg={bg}>
-          <Eyebrow>Going for Gold</Eyebrow>
+          <Eyebrow>For Gold and Glory</Eyebrow>
           <Big>{card.events.length}</Big>
           <Line>{card.events.length === 1 ? "event won." : "events won."}</Line>
           <EventList events={card.events} />
@@ -514,7 +514,7 @@ function CardPicture({
       const { team } = card;
       return (
         <Face bg={bg}>
-          <Eyebrow>Your team</Eyebrow>
+          <Eyebrow>Co-Ordinated Attack</Eyebrow>
           {/* Logo and name are one stat, so they fade in together. */}
           <div data-stat>
             {team.teamImageKey ? (
@@ -559,7 +559,7 @@ function CardPicture({
       const { fg } = paletteOn(bg);
       return (
         <Face bg={bg}>
-          <Eyebrow>Top of the map</Eyebrow>
+          <Eyebrow>War for Territory</Eyebrow>
           <Big>{card.regions.length}</Big>
           <Line>
             {card.regions.length === 1 ? "region" : "regions"} where{" "}
@@ -588,12 +588,12 @@ function CardPicture({
     case "PAINTING_CHALLENGE":
       return (
         <Face bg={bg}>
-          <Eyebrow>The painting challenge</Eyebrow>
+          <Eyebrow>Paint Club</Eyebrow>
           <Big>{card.paintedSs}</Big>
-          <Line>soulstones of models painted.</Line>
+          <Line>soulstones of models painted in the Discord Challenge.</Line>
           <Line>That's {card.ssPerMonth} SS a month.</Line>
           <Line small>
-            Pledged {card.pledge.name} ({card.pledge.ss} SS a month).
+            Pledged {card.pledge.name} ({card.pledge.ss}SS a month).
           </Line>
         </Face>
       );
@@ -602,7 +602,7 @@ function CardPicture({
     case "PAINTING":
       return (
         <Face bg={bg}>
-          <Eyebrow>Brush with greatness</Eyebrow>
+          <Eyebrow>Not Just Drybrushing</Eyebrow>
           <Big>{card.awards.length}</Big>
           <Line>
             {card.awards.length === 1 ? "painting award." : "painting awards."}
@@ -614,7 +614,7 @@ function CardPicture({
       const { award } = card;
       return (
         <Face bg={bg}>
-          <Eyebrow>Brush with greatness</Eyebrow>
+          <Eyebrow>Not Just Drybrushing</Eyebrow>
           {award.paintingImageKey && (
             <img
               src={`${ASSETS_URL}/${award.paintingImageKey}-w800.webp`}
@@ -638,13 +638,13 @@ function CardPicture({
     case "ORGANISED":
       return (
         <Face bg={bg}>
-          <Eyebrow>Behind the table</Eyebrow>
+          <Eyebrow>Debt of gratitude</Eyebrow>
           <Big>{card.events.length}</Big>
           <Line>
             {card.events.length === 1 ? "event" : "events"} organised for{" "}
             {plural(card.playersHosted, "player")}.
           </Line>
-          <Line small>Thank you. Seriously.</Line>
+          <Line small>Thank you. Seriously. You enable this community.</Line>
         </Face>
       );
 
