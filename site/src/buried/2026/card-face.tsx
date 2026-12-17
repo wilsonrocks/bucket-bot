@@ -516,8 +516,7 @@ function CardPicture({
       return (
         <Face bg={bg}>
           <Eyebrow>Masters invitation</Eyebrow>
-          <Big>{card.invited}</Big>
-          <Line>players were invited to Masters, and you were one of them.</Line>
+          <Line>You're smashing it, and got invited to Masters.</Line>
           {card.accepted && <Line small>See you there.</Line>}
         </Face>
       );
