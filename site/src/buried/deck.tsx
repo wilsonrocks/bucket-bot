@@ -44,7 +44,8 @@ export interface DeckProps<C extends DeckCard> {
   /** Index of the face-up card in `cards`; -1 (or anything out of range) is the card back. */
   activeIndex: number
   onChange: (index: number) => void
-  renderFace: (card: C) => ReactNode
+  /** Draws `card`, the one at `index` in the deck. */
+  renderFace: (card: C, index: number) => ReactNode
   cardTitle: (card: C) => string
 }
 
@@ -227,7 +228,7 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
               aria-roledescription="card"
               aria-label={cardLabel(cards, discardTop, cardTitle)}
             >
-              {renderFace(cards[discardTop]!)}
+              {renderFace(cards[discardTop]!, discardTop)}
             </CardShape>
             {/* Clicking the discard pile puts its top card back on the draw pile. */}
             {!move && (
@@ -293,7 +294,7 @@ function Table<C extends DeckCard>({ cards, index, move, go, settle, restart, re
         >
           <CardShape className="shadow-2xl [backface-visibility:hidden]">{back}</CardShape>
           <CardShape className="shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            {renderFace(flying)}
+            {renderFace(flying, flyingIndex!)}
           </CardShape>
         </div>
       )}
@@ -372,7 +373,7 @@ function Slideshow<C extends DeckCard>({ cards, index, move, go, settle, renderF
         aria-roledescription="card"
         aria-label={card ? cardLabel(cards, index, cardTitle) : 'Card back'}
       >
-        {card ? renderFace(card) : <CardBack year={year} playerName={playerName} imageKey={cardBackImageKey} />}
+        {card ? renderFace(card, index) : <CardBack year={year} playerName={playerName} imageKey={cardBackImageKey} />}
       </CardShape>
 
       {/* Tap zones: left half goes back, right half goes forward. */}

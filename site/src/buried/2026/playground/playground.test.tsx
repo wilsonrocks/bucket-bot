@@ -32,7 +32,13 @@ describe('Buried 2026 playground', () => {
     render(<CardEditor initial={intro} year={2026} />)
     fireEvent.change(screen.getByLabelText('Games played'), { target: { value: '99' } })
     expect(screen.getByText(/"gamesPlayed": 99/)).toBeTruthy()
-    expect(screen.getByText('99 of Crows')).toBeTruthy()
+    expect(screen.getByText('99 of Rams')).toBeTruthy()
+  })
+
+  test('the suit picker changes the suit', () => {
+    render(<CardEditor initial={intro} year={2026} />)
+    fireEvent.change(screen.getByLabelText('Suit'), { target: { value: '2' } })
+    expect(screen.getAllByRole('img', { name: `${intro.gamesPlayed} of Masks` })).toHaveLength(2)
   })
 
   test('blanking a required number makes the parser drop the card', () => {

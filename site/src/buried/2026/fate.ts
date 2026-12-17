@@ -2,6 +2,7 @@ import ramUrl from './suits/ram.png'
 import crowUrl from './suits/crow.png'
 import maskUrl from './suits/mask.png'
 import tomeUrl from './suits/tome.png'
+import { cardColour } from './palette'
 import type { Card } from './cards'
 
 /**
@@ -17,11 +18,12 @@ export type Suit = FateSuit | Joker
 
 export const FATE_SUITS: FateSuit[] = ['RAMS', 'CROWS', 'MASKS', 'TOMES']
 
+/** Each Fate suit wears a faction's colour (faction.hex_code): Guild, Ressers, Neverborn, Arcanists. */
 export const SUITS: Record<Suit, { name: string; colour: string }> = {
-  RAMS: { name: 'Rams', colour: '#9e1b1b' },
-  CROWS: { name: 'Crows', colour: '#15110e' },
-  MASKS: { name: 'Masks', colour: '#5b2a86' },
-  TOMES: { name: 'Tomes', colour: '#1f4e79' },
+  RAMS: { name: 'Rams', colour: cardColour('#cf1e24') },
+  CROWS: { name: 'Crows', colour: cardColour('#469a44') },
+  MASKS: { name: 'Masks', colour: cardColour('#8558a5') },
+  TOMES: { name: 'Tomes', colour: cardColour('#0089c8') },
   RED_JOKER: { name: 'Red Joker', colour: '#9e1b1b' },
   BLACK_JOKER: { name: 'Black Joker', colour: '#15110e' },
 }
@@ -40,27 +42,33 @@ export interface Fate {
 
 const value = (n: number) => Math.max(0, Math.round(n))
 
-/**
- * Suits follow the theme — Rams for results, Masks for factions and teams, Tomes for
- * craft and service, Crows for the journey.
- */
-export function fateOf(card: Card): Fate {
+/** The big number on a card: 3 wins is a 3, ranked #42 is a 42. */
+function valueOf(card: Exclude<Card, { key: 'SUMMARY' }>): number {
   switch (card.key) {
-    case 'INTRO': return { suit: 'CROWS', value: value(card.gamesPlayed) }
-    case 'MOST_PLAYED_FACTION': return { suit: 'MASKS', value: value(card.events) }
-    case 'FACTIONS': return { suit: 'MASKS', value: value(card.factions.length) }
-    case 'VENUES': return { suit: 'CROWS', value: value(card.venues.length) }
-    case 'BIGGEST_EVENT': return { suit: 'RAMS', value: value(card.event.players) }
-    case 'PODIUMS': return { suit: 'RAMS', value: value(card.events.length) }
-    case 'EVENTS_WON': return { suit: 'RAMS', value: value(card.events.length) }
-    case 'RANKING': return { suit: 'RAMS', value: value(card.finalRank) }
-    case 'TEAM': return { suit: 'MASKS', value: value(card.rank ?? card.members) }
-    case 'TEAM_REGIONS': return { suit: 'RAMS', value: value(card.regions.length) }
-    case 'PAINTING_CHALLENGE': return { suit: 'TOMES', value: value(card.paintedSs) }
-    case 'PAINTING': return { suit: 'TOMES', value: value(card.awards.length) }
-    case 'PAINTING_AWARD': return { suit: 'TOMES', value: value(card.award.position) }
-    case 'ORGANISED': return { suit: 'TOMES', value: value(card.events.length) }
-    case 'ACHIEVEMENTS': return { suit: 'TOMES', value: value(card.achievements.length) }
-    case 'SUMMARY': return { suit: 'RED_JOKER' }
+    case 'INTRO': return card.gamesPlayed
+    case 'MOST_PLAYED_FACTION': return card.events
+    case 'FACTIONS': return card.factions.length
+    case 'VENUES': return card.venues.length
+    case 'BIGGEST_EVENT': return card.event.players
+    case 'PODIUMS': return card.events.length
+    case 'EVENTS_WON': return card.events.length
+    case 'RANKING': return card.finalRank
+    case 'TEAM': return card.rank ?? card.members
+    case 'TEAM_REGIONS': return card.regions.length
+    case 'PAINTING_CHALLENGE': return card.paintedSs
+    case 'PAINTING': return card.awards.length
+    case 'PAINTING_AWARD': return card.award.position
+    case 'ORGANISED': return card.events.length
+    case 'ACHIEVEMENTS': return card.achievements.length
   }
+}
+
+/**
+ * Suits rotate through the deck, Rams, Crows, Masks, Tomes, by each card's
+ * position, so every deck gets a mix. The summary is the Red Joker.
+ */
+export function fateOf(card: Card, index: number): Fate {
+  if (card.key === 'SUMMARY') return { suit: 'RED_JOKER' }
+  const suit = FATE_SUITS[index % FATE_SUITS.length]!
+  return { suit, value: value(valueOf(card)) }
 }

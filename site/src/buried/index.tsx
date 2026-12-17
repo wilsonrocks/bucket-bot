@@ -7,7 +7,7 @@ import { CardFace, cardTitle } from './2026/card-face'
  * year can change everything without breaking an earlier deck.
  */
 export interface BuriedEditionView {
-  renderFace: (card: DeckCard, year: number) => ReactNode
+  renderFace: (card: DeckCard, year: number, index: number) => ReactNode
   cardTitle: (card: DeckCard) => string
 }
 
@@ -16,7 +16,7 @@ type Edition2026Card = Parameters<typeof CardFace>[0]['card']
 
 const EDITIONS: Record<number, BuriedEditionView> = {
   2026: {
-    renderFace: (card, year) => <CardFace card={card as Edition2026Card} year={year} />,
+    renderFace: (card, year, index) => <CardFace card={card as Edition2026Card} year={year} index={index} />,
     cardTitle: (card) => cardTitle(card as Edition2026Card),
   },
 }

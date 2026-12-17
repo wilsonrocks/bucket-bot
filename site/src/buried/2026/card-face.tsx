@@ -1,6 +1,11 @@
-import { Children, isValidElement, type ReactNode } from "react";
+import {
+  Children,
+  createContext,
+  isValidElement,
+  useContext,
+  type ReactNode,
+} from "react";
 import { toOrdinal } from "#/helpers/to-ordinal";
-import { textOn } from "#/helpers/text-on";
 import type { BuriedEvent, Card, SummaryCard } from "./cards";
 import {
   cornerSuits,
@@ -10,19 +15,28 @@ import {
   type Fate,
   type FateSuit,
 } from "./fate";
+import {
+  BONE,
+  cardColour,
+  GOLD,
+  INK,
+  paletteOn,
+  SHEEN_HIGHLIGHT,
+  type Palette,
+} from "./palette";
 
 /**
  * The face of each 2026 card. All copy lives here.
  * Sizes use container-query units, so a card scales with the deck.
  */
 
-const INK = "#15110e";
 /** The card stock round the picture, where the corner indices sit. */
 export const STOCK = "#f4ecd8";
-const BONE = "#f1e9d8";
-const GOLD = "#c9a227";
-const MUTED = "#a89f8e";
-const BLOOD = "#9e1b1b";
+/** The stock's shaded edge: light catches the top left and falls off to the bottom right. */
+export const STOCK_SHADE = "#e6dbc0";
+const PAPER = `linear-gradient(155deg, #fbf6ea, ${STOCK} 45%, ${STOCK_SHADE})`;
+/** A soft sheen over the picture, so it reads as printed card rather than a flat panel. */
+const SHEEN = `linear-gradient(155deg, rgb(255 255 255 / ${SHEEN_HIGHLIGHT}), transparent 40%, transparent 60%, rgb(0 0 0 / 0.2))`;
 /** Medal colours for 1st, 2nd and 3rd. */
 export const MEDALS: Record<number, string> = {
   1: GOLD,
@@ -38,24 +52,25 @@ const TEAM_SCORING_SIZE = 5;
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
 
-function Face({
-  bg = INK,
-  fg = BONE,
-  children,
-}: {
-  bg?: string;
-  fg?: string;
-  children: ReactNode;
-}) {
+const PaletteContext = createContext<Palette>(paletteOn(INK));
+
+function Face({ bg = INK, children }: { bg?: string; children: ReactNode }) {
+  const palette = paletteOn(bg);
   return (
-    <div
-      className="flex h-full w-full px-[3cqw]"
-      style={{ background: bg, color: fg }}
-    >
-      <div className="flex flex-1 flex-col justify-center px-[6cqw] py-[5cqw]">
-        {reveal(children)}
+    <PaletteContext.Provider value={palette}>
+      <div
+        className="flex h-full w-full px-[3cqw]"
+        style={
+          bg.startsWith("#")
+            ? { backgroundColor: bg, backgroundImage: SHEEN, color: palette.fg }
+            : { background: `${SHEEN}, ${bg}`, color: palette.fg }
+        }
+      >
+        <div className="flex flex-1 flex-col justify-center px-[6cqw] py-[5cqw]">
+          {reveal(children)}
+        </div>
       </div>
-    </div>
+    </PaletteContext.Provider>
   );
 }
 
@@ -102,20 +117,17 @@ function reveal(children: ReactNode) {
   });
 }
 
-const Eyebrow = ({
-  children,
-  color = MUTED,
-}: {
-  children: ReactNode;
-  color?: string;
-}) => (
-  <p
-    className="mb-[1.5cqw] text-[5.5cqw] tracking-[0.12em] uppercase"
-    style={{ color }}
-  >
-    {children}
-  </p>
-);
+function Eyebrow({ children }: { children: ReactNode }) {
+  const { muted } = useContext(PaletteContext);
+  return (
+    <p
+      className="mb-[1.5cqw] text-[5.5cqw] tracking-[0.12em] uppercase"
+      style={{ color: muted }}
+    >
+      {children}
+    </p>
+  );
+}
 
 const Big = ({
   children,
@@ -153,30 +165,35 @@ function EventList({
   showPlace?: boolean;
   max?: number;
 }) {
+  const { muted, accent } = useContext(PaletteContext);
   return (
     <ul className="mt-[3.5cqw] text-[5.5cqw]">
       {events.slice(0, max).map((e) => (
         <li
           key={e.id}
           className="flex items-baseline justify-between gap-[2cqw] border-b py-[1cqw]"
-          style={{ borderColor: `${MUTED}40` }}
+          style={{ borderColor: `${muted}40` }}
         >
           <span className="min-w-0 leading-tight break-words">{e.name}</span>
-          <span
-            className="shrink-0 font-bold"
-            style={{
-              color:
-                (showPlace && e.place !== undefined && MEDALS[e.place]) || GOLD,
-            }}
-          >
-            {showPlace && e.place !== undefined
-              ? toOrdinal(e.place)
-              : `${e.players} players`}
-          </span>
+          {showPlace && e.place !== undefined && MEDALS[e.place] ? (
+            // A medal-coloured badge, with ink on it, reads on any card.
+            <span
+              className="shrink-0 rounded-[1cqw] px-[1.5cqw] font-bold"
+              style={{ background: MEDALS[e.place], color: INK }}
+            >
+              {toOrdinal(e.place)}
+            </span>
+          ) : (
+            <span className="shrink-0 font-bold" style={{ color: accent }}>
+              {showPlace && e.place !== undefined
+                ? toOrdinal(e.place)
+                : `${e.players} players`}
+            </span>
+          )}
         </li>
       ))}
       {events.length > max && (
-        <li className="mt-[1cqw]" style={{ color: MUTED }}>
+        <li className="mt-[1cqw]" style={{ color: muted }}>
           + {events.length - max} more
         </li>
       )}
@@ -207,13 +224,25 @@ export function summaryStats(card: SummaryCard): [string, string][] {
  * A playing card from the Fate Deck: value and suit in two opposite corners
  * of the card stock, and the card's own design as the picture in the middle.
  */
-export function CardFace({ card, year }: { card: Card; year: number }) {
-  const fate = fateOf(card);
+export function CardFace({
+  card,
+  year,
+  index,
+}: {
+  card: Card;
+  year: number;
+  /** The card's position in the deck, which picks its suit. */
+  index: number;
+}) {
+  const fate = fateOf(card, index);
+  const bg = backgroundOf(card, fate);
   // The corners match the picture, except Jokers, which keep their red or black.
-  const colour =
-    fate.value === undefined ? SUITS[fate.suit].colour : backgroundOf(card);
+  const colour = fate.value === undefined ? SUITS[fate.suit].colour : bg;
   return (
-    <div className="relative h-full w-full" style={{ background: STOCK }}>
+    <div
+      className="relative h-full w-full"
+      style={{ backgroundColor: STOCK, backgroundImage: PAPER }}
+    >
       <CornerIndex
         fate={fate}
         colour={colour}
@@ -225,7 +254,7 @@ export function CardFace({ card, year }: { card: Card; year: number }) {
         className="right-0 bottom-[2.4cqw] rotate-180"
       />
       <div className="@container absolute inset-x-[15.75cqw] inset-y-0">
-        <CardPicture card={card} year={year} />
+        <CardPicture card={card} year={year} bg={bg} />
       </div>
     </div>
   );
@@ -243,19 +272,16 @@ export function factionGradient(colours: string[]): string {
   return `linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.5)), linear-gradient(160deg, ${stops.join(", ")})`;
 }
 
-/** The picture's solid background colour, which the corners match. */
-function backgroundOf(card: Card): string {
-  switch (card.key) {
-    case "MOST_PLAYED_FACTION":
-      return card.faction.hexCode;
-    case "EVENTS_WON":
-      return BLOOD;
-    case "TEAM":
-    case "TEAM_REGIONS":
-      return card.team.brandColour ?? INK;
-    default:
-      return INK;
-  }
+/**
+ * The picture's background colour, which the corners match: its suit's
+ * colour, unless the card has a colour of its own. Jokers stay ink.
+ */
+function backgroundOf(card: Card, { suit }: Fate): string {
+  if (card.key === "MOST_PLAYED_FACTION")
+    return cardColour(card.faction.hexCode);
+  return suit === "RED_JOKER" || suit === "BLACK_JOKER"
+    ? INK
+    : SUITS[suit].colour;
 }
 
 function CornerIndex({
@@ -318,11 +344,20 @@ function SuitIcon({ suit, className }: { suit: FateSuit; className: string }) {
   );
 }
 
-function CardPicture({ card, year }: { card: Card; year: number }) {
+function CardPicture({
+  card,
+  year,
+  bg,
+}: {
+  card: Card;
+  year: number;
+  /** The picture's background, from backgroundOf. */
+  bg: string;
+}) {
   switch (card.key) {
     case "INTRO":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>{year}, buried</Eyebrow>
           <Big>{card.gamesPlayed}</Big>
           <Line>games across {plural(card.eventsPlayed, "event")}.</Line>
@@ -340,10 +375,9 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
       );
 
     case "MOST_PLAYED_FACTION": {
-      const fg = textOn(card.faction.hexCode);
       return (
-        <Face bg={backgroundOf(card)} fg={fg}>
-          <Eyebrow color={fg}>Your main faction</Eyebrow>
+        <Face bg={bg}>
+          <Eyebrow>Your main faction</Eyebrow>
           <Big size="text-[14cqw]">{card.faction.name}</Big>
           <Line>
             You played them{" "}
@@ -362,7 +396,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
       const max = Math.max(...card.factions.map((f) => f.events));
       return (
         <Face bg={factionGradient(card.factions.map((f) => f.faction.hexCode))}>
-          <Eyebrow color={BONE}>Spread your bets</Eyebrow>
+          <Eyebrow>Spread your bets</Eyebrow>
           <Big size="text-[16cqw]">{card.factions.length} factions</Big>
           <ul className="mt-[4cqw] space-y-[1.6cqw] text-[5cqw]">
             {card.factions.slice(0, 6).map((f) => (
@@ -408,7 +442,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case "VENUES":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>Onward</Eyebrow>
           <Big>{card.venues.length}</Big>
           <Line>
@@ -431,7 +465,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case "BIGGEST_EVENT":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>Your biggest crowd</Eyebrow>
           <Big>{card.event.players}</Big>
           <Line>players at {card.event.name}.</Line>
@@ -443,7 +477,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case "PODIUMS":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>On the podium</Eyebrow>
           <Big>{card.events.length}</Big>
           <Line>
@@ -455,8 +489,8 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case "EVENTS_WON":
       return (
-        <Face bg={backgroundOf(card)}>
-          <Eyebrow color={GOLD}>Going for Gold</Eyebrow>
+        <Face bg={bg}>
+          <Eyebrow>Going for Gold</Eyebrow>
           <Big>{card.events.length}</Big>
           <Line>{card.events.length === 1 ? "event won." : "events won."}</Line>
           <EventList events={card.events} />
@@ -465,7 +499,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case "RANKING":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>Rolling year ranking</Eyebrow>
           <Big>#{card.finalRank}</Big>
           <Line>of {card.totalPlayers} ranked players.</Line>
@@ -476,12 +510,11 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
       );
 
     case "TEAM": {
-      const bg = backgroundOf(card);
-      const fg = textOn(bg, BONE);
+      const { fg } = paletteOn(bg);
       const { team } = card;
       return (
-        <Face bg={bg} fg={fg}>
-          <Eyebrow color={fg}>Your team</Eyebrow>
+        <Face bg={bg}>
+          <Eyebrow>Your team</Eyebrow>
           {/* Logo and name are one stat, so they fade in together. */}
           <div data-stat>
             {team.teamImageKey ? (
@@ -523,11 +556,10 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
     }
 
     case "TEAM_REGIONS": {
-      const bg = backgroundOf(card);
-      const fg = textOn(bg, BONE);
+      const { fg } = paletteOn(bg);
       return (
-        <Face bg={bg} fg={fg}>
-          <Eyebrow color={fg}>Top of the map</Eyebrow>
+        <Face bg={bg}>
+          <Eyebrow>Top of the map</Eyebrow>
           <Big>{card.regions.length}</Big>
           <Line>
             {card.regions.length === 1 ? "region" : "regions"} where{" "}
@@ -555,7 +587,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case "PAINTING_CHALLENGE":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>The painting challenge</Eyebrow>
           <Big>{card.paintedSs}</Big>
           <Line>soulstones of models painted.</Line>
@@ -569,7 +601,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
     // Just the count: each placing follows on its own card, with its photo.
     case "PAINTING":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>Brush with greatness</Eyebrow>
           <Big>{card.awards.length}</Big>
           <Line>
@@ -581,7 +613,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
     case "PAINTING_AWARD": {
       const { award } = card;
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>Brush with greatness</Eyebrow>
           {award.paintingImageKey && (
             <img
@@ -605,7 +637,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case "ORGANISED":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>Behind the table</Eyebrow>
           <Big>{card.events.length}</Big>
           <Line>
@@ -618,7 +650,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
 
     case "ACHIEVEMENTS":
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>Unlocked</Eyebrow>
           <Big>{card.achievements.length}</Big>
           <Line>
@@ -635,9 +667,10 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
         </Face>
       );
 
-    case "SUMMARY":
+    case "SUMMARY": {
+      const { muted } = paletteOn(bg);
       return (
-        <Face>
+        <Face bg={bg}>
           <Eyebrow>
             {card.playerName}'s {year}
           </Eyebrow>
@@ -647,7 +680,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
           >
             {summaryStats(card).map(([label, value]) => (
               <div key={label} className="flex flex-col-reverse">
-                <dt className="text-[5.5cqw]" style={{ color: MUTED }}>
+                <dt className="text-[5.5cqw]" style={{ color: muted }}>
                   {label}
                 </dt>
                 <dd className="text-[11cqw] leading-none font-black">
@@ -667,6 +700,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
           )}
         </Face>
       );
+    }
   }
 }
 

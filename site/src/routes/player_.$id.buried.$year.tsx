@@ -82,7 +82,7 @@ function RouteComponent() {
         cardBackImageKey={cardBackImageKey}
         activeIndex={indexOfCard(cards, card)}
         onChange={onChange}
-        renderFace={(c) => edition.renderFace(c, year)}
+        renderFace={(c, i) => edition.renderFace(c, year, i)}
         cardTitle={edition.cardTitle}
       />
     </div>

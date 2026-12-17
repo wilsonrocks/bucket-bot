@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import fixture from './2026/fixture.json'
 import { CardFace, cardTitle, factionGradient, MEDALS } from './2026/card-face'
 import type { Card } from './2026/cards'
+import { FATE_SUITS, SUITS } from './2026/fate'
+import { cardColour } from './2026/palette'
 import { parseCards } from './2026/parse-cards'
 import { Deck, indexOfCard } from './deck'
 
@@ -40,7 +42,7 @@ function Harness({ initial }: { initial?: string }) {
         cardBackImageKey={null}
         activeIndex={index}
         onChange={setIndex}
-        renderFace={(c) => <CardFace card={c} year={2026} />}
+        renderFace={(c, i) => <CardFace card={c} year={2026} index={i} />}
         cardTitle={cardTitle}
       />
     </>
@@ -214,25 +216,51 @@ describe('Deck on desktop (draw and discard piles)', () => {
 })
 
 describe('CardFace', () => {
-  test.each(cards.map((c, i) => [`${i + 1} ${c.key}`, c] as const))('%s renders', (_, card) => {
-    const { container } = render(<CardFace card={card as Card} year={2026} />)
+  test.each(cards.map((c, i) => [`${i + 1} ${c.key}`, c, i] as const))('%s renders', (_, card, i) => {
+    const { container } = render(<CardFace card={card as Card} year={2026} index={i} />)
     expect(container.textContent!.length).toBeGreaterThan(5)
   })
 
-  test('faction cards use the faction colour', () => {
+  test('faction cards use the faction colour, darkened', () => {
     const card = cards.find((c) => c.key === 'MOST_PLAYED_FACTION') as Card
-    const { container } = render(<CardFace card={card} year={2026} />)
-    const panels = [...container.querySelectorAll<HTMLElement>('[style]')].map((el) => el.style.background)
-    expect(panels).toContain('rgb(0, 137, 200)')
+    const { container } = render(<CardFace card={card} year={2026} index={0} />)
+    const panels = [...container.querySelectorAll<HTMLElement>('[style]')].map((el) => el.style.backgroundColor)
+    expect(panels).toContain(toRgb(cardColour('#0089c8')))
+  })
+
+  test.each(FATE_SUITS.map((suit, i) => [i, suit] as const))('the card at position %i wears its suit colour, %s', (i, suit) => {
+    const card = cards.find((c) => c.key === 'RANKING') as Card
+    const { container, getAllByRole } = render(<CardFace card={card} year={2026} index={i} />)
+    const panels = [...container.querySelectorAll<HTMLElement>('[style]')].map((el) => el.style.backgroundColor)
+    expect(panels).toContain(toRgb(SUITS[suit].colour))
+    expect(getAllByRole('img', { name: `${(card as { finalRank: number }).finalRank} of ${SUITS[suit].name}` })).toHaveLength(2)
+  })
+
+  test("team cards ignore the team's brand colour", () => {
+    for (const key of ['TEAM', 'TEAM_REGIONS']) {
+      const card = cards.find((c) => c.key === key) as Card
+      const { container } = render(<CardFace card={card} year={2026} index={2} />)
+      const panels = [...container.querySelectorAll<HTMLElement>('[style]')].map((el) => el.style.backgroundColor)
+      expect(panels).toContain(toRgb(SUITS.MASKS.colour))
+      expect(panels).not.toContain(toRgb('#2c1091'))
+      cleanup()
+    }
+  })
+
+  test('the summary, a Joker, stays ink', () => {
+    const card = cards.find((c) => c.key === 'SUMMARY') as Card
+    const { container } = render(<CardFace card={card} year={2026} index={0} />)
+    const panels = [...container.querySelectorAll<HTMLElement>('[style]')].map((el) => el.style.backgroundColor)
+    expect(panels).toContain(toRgb('#15110e'))
   })
 
   test('every card is a Fate Deck card, with matching indices in two corners', () => {
-    const { getAllByRole } = render(<CardFace card={cards.find((c) => c.key === 'EVENTS_WON') as Card} year={2026} />)
+    const { getAllByRole } = render(<CardFace card={cards.find((c) => c.key === 'EVENTS_WON') as Card} year={2026} index={0} />)
     expect(getAllByRole('img', { name: '1 of Rams' })).toHaveLength(2)
   })
 
   test('the number fades in first, then after a pause the words one at a time', () => {
-    const { container } = render(<CardFace card={cards.find((c) => c.key === 'EVENTS_WON') as Card} year={2026} />)
+    const { container } = render(<CardFace card={cards.find((c) => c.key === 'EVENTS_WON') as Card} year={2026} index={0} />)
     const pieces = [...container.querySelectorAll<HTMLElement>('.buried-fade')]
     const delayOf = (el: HTMLElement) => parseFloat(el.style.animationDelay)
     const number = pieces.find((el) => el.textContent === '1')!
@@ -254,9 +282,10 @@ describe('CardFace', () => {
       key: 'PODIUMS',
       events: [1, 2, 3].map((place) => ({ id: place, name: `E${place}`, date: '2026-01-01', players: 10, place })),
     }
-    render(<CardFace card={podiums} year={2026} />)
+    render(<CardFace card={podiums} year={2026} index={0} />)
     for (const [place, label] of [[1, '1st'], [2, '2nd'], [3, '3rd']] as const) {
-      expect(screen.getByText(label).style.color).toBe(toRgb(MEDALS[place]!))
+      // A medal badge, with ink on it, so it reads on any card colour.
+      expect(screen.getByText(label).style.background).toBe(toRgb(MEDALS[place]!))
     }
   })
 
@@ -265,13 +294,13 @@ describe('CardFace', () => {
     [5, null],
   ])('a team card with %i members suggests recruiting: %s', (members, expected) => {
     const team: Card = { key: 'TEAM', team: { id: 1, name: 'T' }, isCaptain: false, members }
-    const { container } = render(<CardFace card={team} year={2026} />)
+    const { container } = render(<CardFace card={team} year={2026} index={0} />)
     if (expected) expect(container.textContent).toContain(expected)
     else expect(container.textContent).not.toContain('recruit')
   })
 
   test('the summary is the Red Joker', () => {
-    const { getAllByRole } = render(<CardFace card={cards.find((c) => c.key === 'SUMMARY') as Card} year={2026} />)
+    const { getAllByRole } = render(<CardFace card={cards.find((c) => c.key === 'SUMMARY') as Card} year={2026} index={0} />)
     const corners = getAllByRole('img', { name: 'Red Joker' })
     expect(corners).toHaveLength(2)
     expect(corners[0]!.textContent).toBe('J')

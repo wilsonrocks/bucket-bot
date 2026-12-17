@@ -1,7 +1,7 @@
 import { Component, type ReactNode, useState } from 'react'
 import { CardFace, cardTitle } from '../card-face'
 import type { Card } from '../cards'
-import { fateOf, SUITS } from '../fate'
+import { FATE_SUITS, fateOf, SUITS } from '../fate'
 import { parseCard } from '../parse-cards'
 
 /** The card face at an adjustable width, plus what the rest of the site would make of it. */
@@ -9,8 +9,10 @@ export function Preview({ card, year }: { card: Card; year: number }) {
   const [width, setWidth] = useState(400)
   // Remounting the face replays its fade-in, which otherwise only runs on mount.
   const [replays, setReplays] = useState(0)
+  // In a deck the suit comes from the card's position; here, pick one.
+  const [index, setIndex] = useState(0)
   const valid = parseCard(card) !== null
-  const fate = valid ? fateOf(card) : undefined
+  const fate = valid ? fateOf(card, index) : undefined
 
   return (
     <div className="flex flex-col gap-3">
@@ -20,6 +22,16 @@ export function Preview({ card, year }: { card: Card; year: number }) {
           <input type="range" min={160} max={640} step={10} value={width} onChange={(e) => setWidth(e.target.valueAsNumber)} />
           <span className="w-12 tabular-nums">{width}px</span>
         </label>
+        <label className="flex items-center gap-2 text-muted-foreground">
+          Suit
+          <select className="rounded border border-border bg-surface px-1 py-0.5 text-foreground" value={index} onChange={(e) => setIndex(Number(e.target.value))}>
+            {FATE_SUITS.map((suit, i) => (
+              <option key={suit} value={i}>
+                {SUITS[suit].name}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="button" className="rounded border border-border px-2 py-1 hover:bg-muted" onClick={() => setReplays((n) => n + 1)}>
           Replay animation
         </button>
@@ -28,7 +40,7 @@ export function Preview({ card, year }: { card: Card; year: number }) {
       <div className="relative aspect-[4/5] max-w-full" style={{ width }}>
         <div className="@container absolute inset-0 overflow-hidden rounded-2xl shadow-xl">
           <FaceBoundary card={card}>
-            <CardFace key={replays} card={card} year={year} />
+            <CardFace key={replays} card={card} year={year} index={index} />
           </FaceBoundary>
         </div>
       </div>
