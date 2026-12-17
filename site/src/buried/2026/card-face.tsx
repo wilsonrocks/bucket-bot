@@ -679,8 +679,14 @@ function CardPicture({
             className="mt-[2cqw] grid grid-cols-2 gap-x-[4cqw] gap-y-[4cqw]"
           >
             {summaryStats(card).map(([label, value]) => (
-              <div key={label} className="flex flex-col-reverse">
-                <dt className="text-[5.5cqw]" style={{ color: muted }}>
+              // column-reverse packs from the bottom by default; justify-end
+              // packs from the top, so values line up across a row even when
+              // one label ("painting awards") wraps to two lines.
+              <div key={label} className="flex flex-col-reverse justify-end">
+                <dt
+                  className="text-[5.5cqw] leading-tight"
+                  style={{ color: muted }}
+                >
                   {label}
                 </dt>
                 <dd className="text-[11cqw] leading-none font-black">
