@@ -1330,7 +1330,11 @@ export const navPages = createServerOnlyFn(
 
 // ── Malifaux Buried ────────────────────────────────────────────────────────
 
-/** A player's published Buried deck, with malformed cards already dropped. */
+/**
+ * A player's generated Buried deck, with malformed cards already dropped.
+ * Served by direct URL before the year is published (so a deck can be shared
+ * early); `published` says whether anything links to it yet.
+ */
 export const fetchBuried = createServerFn()
   .inputValidator((d: { playerId: number; year: number }) => d)
   .handler(async ({ data: { playerId, year } }) => {
@@ -1342,17 +1346,18 @@ export const fetchBuried = createServerFn()
       .innerJoin('player', 'player.id', 'buried_player.player_id')
       .where('buried_player.player_id', '=', playerId)
       .where('buried_player.year', '=', year)
-      .where('buried_year.published_at', 'is not', null)
       .select([
         'player.name as playerName',
         'buried_player.cards',
         'buried_year.card_back_image_key as cardBackImageKey',
+        'buried_year.published_at as publishedAt',
       ])
       .executeTakeFirst()
     if (!row) return null
     const cards = parse(row.cards)
     if (cards.length === 0) return null
-    return { ...row, cards }
+    const { publishedAt, ...rest } = row
+    return { ...rest, cards, published: publishedAt !== null }
   })
 
 /** Years with a published Buried deck for this player, newest first, with each year's card back image. */

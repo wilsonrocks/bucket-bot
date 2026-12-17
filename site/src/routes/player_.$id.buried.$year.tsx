@@ -29,14 +29,14 @@ export const Route = createFileRoute('/player_/$id/buried/$year')({
   },
   head: ({ loaderData, params, match }) => {
     if (!loaderData) return {}
-    const { playerName, cards, cardBackImageKey } = loaderData
+    const { playerName, cards, cardBackImageKey, published } = loaderData
     const edition = buriedEdition(params.year)
     const path = `/player/${params.id}/buried/${params.year}`
     const shared = cards[indexOfCard(cards, match.search.card)]
 
     const title = `${playerName}'s Malifaux Buried ${params.year} — ${SITE_NAME}`
 
-    return seo({
+    const tags = seo({
       title: shared && edition ? `${edition.cardTitle(shared)} — ${title}` : title,
       description: `${playerName}'s ${params.year} in UK Malifaux: events, factions, podiums and painting, shuffled into a deck of cards.`,
       path,
@@ -45,6 +45,8 @@ export const Route = createFileRoute('/player_/$id/buried/$year')({
       type: 'profile',
       ...(shared ? { sharePath: `${path}?card=${match.search.card}` } : {}),
     })
+    // Reachable by URL before publishing, but kept out of search until then.
+    return published ? tags : { ...tags, meta: [...tags.meta, { name: 'robots', content: 'noindex' }] }
   },
   component: RouteComponent,
 })
