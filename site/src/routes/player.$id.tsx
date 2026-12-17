@@ -189,19 +189,25 @@ function RouteComponent() {
     totalWinners: activeWinner.totalWinners,
   } : null
 
+  const latestBuried = buriedYears[0]
+
   return (
     <div>
       <h2 className="mb-4 text-xl font-semibold">{player.name}</h2>
-      {buriedYears[0] !== undefined && (
+      {latestBuried && (
         <Link
           to="/player/$id/buried/$year"
-          params={{ id: player.id, year: buriedYears[0] }}
+          params={{ id: player.id, year: latestBuried.year }}
           search={{}}
           className="mb-4 flex items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 hover:bg-muted hover:no-underline"
         >
-          <span className="text-2xl" aria-hidden>🪦</span>
+          {latestBuried.cardBackImageKey ? (
+            <Image imageKey={latestBuried.cardBackImageKey} alt="" sizes="40px" fallbackWidth={150} className="h-10 w-10 shrink-0 object-contain" />
+          ) : (
+            <span className="text-2xl" aria-hidden>🪦</span>
+          )}
           <span>
-            <span className="block font-semibold text-foreground">{player.name}'s {buriedYears[0]}, Buried</span>
+            <span className="block font-semibold text-foreground">{player.name}'s {latestBuried.year}, Buried</span>
             <span className="block text-sm text-muted-foreground">A year at the table, shuffled into a deck of cards. Flip through it →</span>
           </span>
         </Link>

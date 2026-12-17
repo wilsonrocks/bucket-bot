@@ -1355,17 +1355,16 @@ export const fetchBuried = createServerFn()
     return { ...row, cards }
   })
 
-/** Years with a published Buried deck for this player, newest first. */
+/** Years with a published Buried deck for this player, newest first, with each year's card back image. */
 export const fetchPlayerBuriedYears = createServerFn()
   .inputValidator((d: { playerId: number }) => d)
   .handler(async ({ data: { playerId } }) => {
-    const rows = await db
+    return db
       .selectFrom('buried_player')
       .innerJoin('buried_year', 'buried_year.year', 'buried_player.year')
       .where('buried_player.player_id', '=', playerId)
       .where('buried_year.published_at', 'is not', null)
-      .select('buried_player.year')
+      .select(['buried_player.year', 'buried_year.card_back_image_key as cardBackImageKey'])
       .orderBy('buried_player.year', 'desc')
       .execute()
-    return rows.map((r) => r.year)
   })
