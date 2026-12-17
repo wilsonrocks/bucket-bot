@@ -246,6 +246,7 @@ export function buildCards(input: PlayerInputs): Card[] {
     wins: wins.length,
     podiums: podiums.length,
     paintingAwards: paintings.length,
+    ...(input.paintingChallenge ? { paintedSs: input.paintingChallenge.entry.paintedSs } : {}),
     eventsOrganised: organised.length,
     venues: venues.size,
     ...(top ? { topFaction: top.faction } : {}),

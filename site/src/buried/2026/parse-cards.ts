@@ -88,7 +88,8 @@ const GUARDS: { [K in CardKey]: (c: Obj) => boolean } = {
     isStr(c.playerName) &&
     [c.eventsPlayed, c.gamesPlayed, c.wins, c.podiums, c.paintingAwards, c.eventsOrganised, c.venues].every(isNum) &&
     optional(c.topFaction, isFaction) &&
-    optional(c.finalRank, isNum),
+    optional(c.finalRank, isNum) &&
+    optional(c.paintedSs, isNum),
 }
 
 const isKey = (k: unknown): k is CardKey => isStr(k) && Object.hasOwn(GUARDS, k)

@@ -147,6 +147,7 @@ export interface SummaryCard {
   wins: number
   podiums: number
   paintingAwards: number
+  paintedSs?: number
   eventsOrganised: number
   venues: number
   topFaction?: BuriedFaction

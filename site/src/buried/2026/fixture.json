@@ -65,6 +65,7 @@
     "wins": 1,
     "podiums": 2,
     "paintingAwards": 2,
+    "paintedSs": 324,
     "eventsOrganised": 1,
     "venues": 2,
     "topFaction": { "code": "ARCANISTS", "name": "Arcanists", "hexCode": "#0089c8" },

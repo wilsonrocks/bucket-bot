@@ -264,6 +264,7 @@ export const FORMS: Forms = {
         <NumberField label="Wins" value={value.wins} onChange={(wins) => set({ wins })} />
         <NumberField label="Podiums" value={value.podiums} onChange={(podiums) => set({ podiums })} />
         <NumberField label="Painting awards" value={value.paintingAwards} onChange={(paintingAwards) => set({ paintingAwards })} />
+        <NumberField label="SS painted" optional value={value.paintedSs} onChange={(paintedSs) => set({ paintedSs })} />
         <NumberField label="Events organised" value={value.eventsOrganised} onChange={(eventsOrganised) => set({ eventsOrganised })} />
         <NumberField label="Venues" value={value.venues} onChange={(venues) => set({ venues })} />
         <FactionField label="Top faction" optional value={value.topFaction} onChange={(topFaction) => set({ topFaction })} />

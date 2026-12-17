@@ -187,6 +187,7 @@ export const summaryCard = z.object({
   wins: z.number(),
   podiums: z.number(),
   paintingAwards: z.number(),
+  paintedSs: z.number().optional(),
   eventsOrganised: z.number(),
   venues: z.number(),
   topFaction: factionSchema.optional(),

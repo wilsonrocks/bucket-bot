@@ -47,6 +47,7 @@ describe('parseCard', () => {
     ['painting challenge without SS a month', { key: 'PAINTING_CHALLENGE', pledge: { name: 'Enforcer', ss: 11 }, paintedSs: 10 }],
     ['painting challenge with a string pledge', { key: 'PAINTING_CHALLENGE', pledge: 'Enforcer', paintedSs: 10, ssPerMonth: 1 }],
     ['painting award without an award', { key: 'PAINTING_AWARD', awards: [] }],
+    ['bad summary SS painted', { key: 'SUMMARY', playerName: 'A', eventsPlayed: 0, gamesPlayed: 0, wins: 0, podiums: 0, paintingAwards: 0, eventsOrganised: 0, venues: 0, paintedSs: '324' }],
     ['bad summary faction', { key: 'SUMMARY', playerName: 'A', eventsPlayed: 0, gamesPlayed: 0, wins: 0, podiums: 0, paintingAwards: 0, eventsOrganised: 0, venues: 0, topFaction: {} }],
   ])('rejects %s', (_, raw) => {
     expect(parseCard(raw)).toBeNull()

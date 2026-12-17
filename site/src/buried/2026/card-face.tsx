@@ -195,10 +195,12 @@ export function summaryStats(card: SummaryCard): [string, string][] {
   if (card.podiums > 0) stats.push(["podiums", `${card.podiums}`]);
   if (card.paintingAwards > 0)
     stats.push(["painting awards", `${card.paintingAwards}`]);
+  if (card.paintedSs !== undefined && card.paintedSs > 0)
+    stats.push(["SS painted", `${card.paintedSs}`]);
   if (card.eventsOrganised > 0)
     stats.push(["events organised", `${card.eventsOrganised}`]);
   if (card.venues > 0) stats.push(["venues", `${card.venues}`]);
-  return stats.slice(0, 6);
+  return stats.slice(0, 8);
 }
 
 /**

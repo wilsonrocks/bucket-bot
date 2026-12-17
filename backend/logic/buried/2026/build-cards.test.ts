@@ -267,10 +267,13 @@ describe("buildCards", () => {
       ssPerMonth: 29.5,
     });
     expect(keys(cards).indexOf("PAINTING_CHALLENGE")).toBe(keys(cards).indexOf("PAINTING_AWARD") - 1);
+    expect(find(cards, "SUMMARY")!.paintedSs).toBe(324);
   });
 
   test("no painting challenge card without an entry", () => {
-    expect(keys(buildCards(emptyInputs))).not.toContain("PAINTING_CHALLENGE");
+    const cards = buildCards(emptyInputs);
+    expect(keys(cards)).not.toContain("PAINTING_CHALLENGE");
+    expect(find(cards, "SUMMARY")).not.toHaveProperty("paintedSs");
   });
 
   test("every card it builds passes the schema", () => {

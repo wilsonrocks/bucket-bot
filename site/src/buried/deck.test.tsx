@@ -261,7 +261,7 @@ describe('CardFace', () => {
   })
 
   test.each([
-    [3, 'recruit 2 more'],
+    [3, 'recruit at least 2 more'],
     [5, null],
   ])('a team card with %i members suggests recruiting: %s', (members, expected) => {
     const team: Card = { key: 'TEAM', team: { id: 1, name: 'T' }, isCaptain: false, members }
