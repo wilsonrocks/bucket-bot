@@ -41,6 +41,8 @@ const TEAM_NAME = "test-buried-team";
 
 beforeEach(async () => {
   await dbClient.deleteFrom("buried_player").execute();
+  await dbClient.updateTable("buried_year").set({ card_back_image_key: null }).where("year", "=", YEAR).execute();
+  vi.unstubAllEnvs();
   // Memberships hold players, which addTestDataToDb deletes.
   await dbClient.deleteFrom("team_ranking_snapshot").execute();
   await dbClient.deleteFrom("team_ranking_snapshot_batch").execute();
@@ -185,7 +187,9 @@ describe("sendBuriedDms", () => {
     const { send } = mockDiscord([DISCORD_BOB]);
     expect(await sendBuriedDms(dbClient, YEAR)).toEqual({ sent: 1, failed: 1, skipped: 3 });
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send.mock.calls[0]).toEqual([expect.stringContaining(`https://site.example/player/${ALICE}/buried/${YEAR}`)]);
+    expect(send.mock.calls[0]).toEqual([
+      { content: expect.stringContaining(`<https://site.example/player/${ALICE}/buried/${YEAR}>`) },
+    ]);
     expect((await deckOf(ALICE)).dm_sent_at).not.toBeNull();
     expect((await deckOf(BOB)).dm_sent_at).toBeNull();
 
@@ -203,5 +207,22 @@ describe("sendBuriedDms", () => {
     expect(await sendBuriedTestDm(dbClient, YEAR, DISCORD_ALICE)).toEqual({ playerId: ALICE });
     expect(fetch).toHaveBeenCalledExactlyOnceWith(DISCORD_ALICE);
     expect((await deckOf(ALICE)).dm_sent_at).toBeNull();
+  });
+
+  test("embeds the year's card back artwork when there is one", async () => {
+    vi.stubEnv("ASSETS_URL", "https://assets.example");
+    await dbClient.updateTable("buried_year").set({ card_back_image_key: "card-back" }).where("year", "=", YEAR).execute();
+    await linkDiscordUser(ALICE, DISCORD_ALICE);
+    await generateBuried(dbClient, YEAR, { window });
+    const { send } = mockDiscord();
+
+    await sendBuriedTestDm(dbClient, YEAR, DISCORD_ALICE);
+    const [message] = send.mock.calls[0] as unknown as [{ embeds: { toJSON(): unknown }[] }];
+    expect(message.embeds.map((e) => e.toJSON())).toEqual([
+      expect.objectContaining({
+        url: `https://site.example/player/${ALICE}/buried/${YEAR}`,
+        image: { url: "https://assets.example/card-back-w800.webp" },
+      }),
+    ]);
   });
 });
