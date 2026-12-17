@@ -512,6 +512,16 @@ function CardPicture({
         </Face>
       );
 
+    case "MASTERS_INVITATION":
+      return (
+        <Face bg={bg}>
+          <Eyebrow>Masters invitation</Eyebrow>
+          <Big>{card.invited}</Big>
+          <Line>players were invited to Masters, and you were one of them.</Line>
+          {card.accepted && <Line small>See you there.</Line>}
+        </Face>
+      );
+
     case "TEAM": {
       const { fg } = paletteOn(bg);
       const { team } = card;
@@ -732,6 +742,8 @@ export function cardTitle(card: Card): string {
       return `${plural(card.events.length, "event")} won`;
     case "RANKING":
       return `Ranked #${card.finalRank}`;
+    case "MASTERS_INVITATION":
+      return "Invited to Masters";
     case "TEAM":
       return `My team: ${card.team.name}`;
     case "TEAM_REGIONS":

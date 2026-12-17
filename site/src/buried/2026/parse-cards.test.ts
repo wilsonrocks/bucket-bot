@@ -43,6 +43,8 @@ describe('parseCard', () => {
     ['bad list entry', { key: 'PODIUMS', events: [{ id: 1, name: 'E', date: '2026-01-01' }] }],
     ['bad optional', { key: 'PODIUMS', events: [{ id: 1, name: 'E', date: '2026-01-01', players: 4, place: '1st' }] }],
     ['nested null', { key: 'PAINTING', awards: [{ event: null, category: 'Best', position: 1 }] }],
+    ['masters invitation without accepted', { key: 'MASTERS_INVITATION', invited: 16 }],
+    ['masters invitation with a string count', { key: 'MASTERS_INVITATION', invited: '16', accepted: true }],
     ['painting challenge without a pledge', { key: 'PAINTING_CHALLENGE', paintedSs: 10, ssPerMonth: 1 }],
     ['painting challenge without SS a month', { key: 'PAINTING_CHALLENGE', pledge: { name: 'Enforcer', ss: 11 }, paintedSs: 10 }],
     ['painting challenge with a string pledge', { key: 'PAINTING_CHALLENGE', pledge: 'Enforcer', paintedSs: 10, ssPerMonth: 1 }],

@@ -212,6 +212,21 @@ describe("buildCards", () => {
     });
   });
 
+  test("a Masters invitation gets a card straight after the ranking", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      results: [result()],
+      rankings: [{ playerId: 1, rank: 3, date: "2026-05-01", totalPlayers: 40 }],
+      mastersInvitation: { accepted: true, invited: 16 },
+    });
+    expect(find(cards, "MASTERS_INVITATION")).toEqual({ key: "MASTERS_INVITATION", invited: 16, accepted: true });
+    expect(keys(cards).indexOf("MASTERS_INVITATION")).toBe(keys(cards).indexOf("RANKING") + 1);
+  });
+
+  test("no Masters card without an invitation", () => {
+    expect(keys(buildCards({ ...emptyInputs, results: [result()] }))).not.toContain("MASTERS_INVITATION");
+  });
+
   test("biggest event needs more than one event", () => {
     expect(keys(buildCards({ ...emptyInputs, results: [result()] }))).not.toContain("BIGGEST_EVENT");
     const cards = buildCards({ ...emptyInputs, results: [result({ players: 8 }), result({ players: 40, eventName: "Nationals" })] });
@@ -288,8 +303,9 @@ describe("buildCards", () => {
       organised: [{ playerId: 1, eventId: 1, eventName: "E", date: "2026-02-01", players: 12 }],
       achievements: [{ playerId: 1, id: "X", name: "X", imageKey: "achievement/x" }],
       paintingChallenge: { entry: { playerId: 1, pledgeSs: 11, paintedSs: 324 }, months: 11 },
+      mastersInvitation: { accepted: false, invited: 16 },
     });
-    expect(cards).toHaveLength(15);
+    expect(cards).toHaveLength(16);
     for (const card of cards) expect(cardSchema.safeParse(card).success, card.key).toBe(true);
   });
 });
@@ -306,6 +322,7 @@ describe("buildAllDecks", () => {
       paintings: [],
       paintingChallenge: [],
       months: 11,
+      mastersInvitations: [],
       organised: [{ playerId: 3, eventId: 1, eventName: "E", date: "2026-01-01", players: 5 }],
       rankings: [],
       factionRanks: [{ playerId: 1, factionCode: "RESSERS", rank: 2 }],
@@ -332,6 +349,7 @@ describe("buildAllDecks painting challenge", () => {
         { playerId: 99, pledgeSs: 21, paintedSs: 500 },
       ],
       months: 11,
+      mastersInvitations: [],
       organised: [],
       rankings: [],
       factionRanks: [],
@@ -349,6 +367,34 @@ describe("buildAllDecks painting challenge", () => {
     });
     expect(challenge(2)).toBeUndefined();
     expect(decks.has(99)).toBe(false);
+  });
+});
+
+describe("buildAllDecks Masters invitations", () => {
+  test("invitees with a deck get the card, counting every invitation", () => {
+    const data: YearData = {
+      players: [1, 2, 3].map((id) => ({ id, name: `P${id}`, discordId: null })),
+      results: [1, 2, 3].map((playerId) => result({ playerId })),
+      paintings: [],
+      paintingChallenge: [],
+      months: 11,
+      mastersInvitations: [
+        { playerId: 1, accepted: true },
+        { playerId: 2, accepted: false },
+        // No deck, but still counts towards how many were invited.
+        { playerId: 99, accepted: true },
+      ],
+      organised: [],
+      rankings: [],
+      factionRanks: [],
+      achievements: [],
+      teams: [],
+    };
+    const decks = buildAllDecks(data);
+    const masters = (id: number) => decks.get(id)!.find((c) => c.key === "MASTERS_INVITATION");
+    expect(masters(1)).toEqual({ key: "MASTERS_INVITATION", invited: 3, accepted: true });
+    expect(masters(2)).toEqual({ key: "MASTERS_INVITATION", invited: 3, accepted: false });
+    expect(masters(3)).toBeUndefined();
   });
 });
 

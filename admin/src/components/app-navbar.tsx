@@ -15,6 +15,7 @@ import { Route as AchievementsRoute } from '@/routes/_app/achievements'
 import { Route as PagesRoute } from '@/routes/_app/pages/'
 import { Route as BuriedRoute } from '@/routes/_app/buried'
 import { Route as PaintingChallengeRoute } from '@/routes/_app/painting-challenge'
+import { Route as MastersInvitationsRoute } from '@/routes/_app/masters-invitations'
 
 import { Anchor, Badge, Divider, Group, ScrollArea, Stack, Text } from '@mantine/core'
 import { AppNavLink } from './app-nav-link'
@@ -65,6 +66,7 @@ export const AppNavbar = () => {
             <AppNavLink to={PagesRoute.to} label="Pages" />
             <AppNavLink to={BuriedRoute.to} label="Malifaux Buried" />
             <AppNavLink to={PaintingChallengeRoute.to} label="Painting Challenge" />
+            <AppNavLink to={MastersInvitationsRoute.to} label="Masters Invitations" />
             <AppNavLink to={FeatureFlagsRoute.to} label="Feature Flags" />
             <AppNavLink to={BotChat.to} label="B(UK)et Bot Chat" />
           </>

@@ -60,6 +60,7 @@ const GUARDS: { [K in CardKey]: (c: Obj) => boolean } = {
   PODIUMS: (c) => arrayOf(c.events, isEvent, 1),
   EVENTS_WON: (c) => arrayOf(c.events, isEvent, 1),
   RANKING: (c) => isNum(c.finalRank) && isNum(c.bestRank) && isStr(c.bestRankDate) && isNum(c.totalPlayers),
+  MASTERS_INVITATION: (c) => isNum(c.invited) && typeof c.accepted === 'boolean',
   TEAM: (c) =>
     isTeam(c.team) &&
     isBool(c.isCaptain) &&

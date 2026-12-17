@@ -141,6 +141,13 @@ export interface Image {
   width: number;
 }
 
+export interface MastersInvitation {
+  accepted: Generated<boolean>;
+  player_id: number;
+  updated_at: Generated<Timestamp>;
+  year: number;
+}
+
 export interface Membership {
   created_at: Generated<Timestamp | null>;
   id: Generated<number>;
@@ -421,6 +428,7 @@ export interface DB {
   geometry_columns: GeometryColumns;
   identity_provider: IdentityProvider;
   image: Image;
+  masters_invitation: MastersInvitation;
   membership: Membership;
   page: Page;
   page_version: PageVersion;

@@ -1218,6 +1218,45 @@ export type DeletePaintingChallengeYearPlayerId404 = {
   error: string;
 };
 
+export type GetMastersInvitationYear200Item = {
+  player_id: number;
+  player_name: string;
+  accepted: boolean;
+  updated_at: string;
+};
+
+export type GetMastersInvitationYear403 = {
+  error: string;
+};
+
+export type PutMastersInvitationYearPlayerIdBody = {
+  accepted: boolean;
+};
+
+export type PutMastersInvitationYearPlayerId200 = {
+  message: string;
+};
+
+export type PutMastersInvitationYearPlayerId403 = {
+  error: string;
+};
+
+export type PutMastersInvitationYearPlayerId404 = {
+  error: string;
+};
+
+export type DeleteMastersInvitationYearPlayerId200 = {
+  message: string;
+};
+
+export type DeleteMastersInvitationYearPlayerId403 = {
+  error: string;
+};
+
+export type DeleteMastersInvitationYearPlayerId404 = {
+  error: string;
+};
+
 export type PostCreateTeamBody = {
   name: string;
   description?: string;

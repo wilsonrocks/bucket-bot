@@ -17,6 +17,7 @@ describe('fateOf', () => {
     expect(fateOf(intro, 0).value).toBe(intro.gamesPlayed)
     expect(fateOf(card('PAINTING'), 0).value).toBe(2)
     expect(fateOf(card('PAINTING_CHALLENGE'), 0).value).toBe(324)
+    expect(fateOf(card('MASTERS_INVITATION'), 0).value).toBe(16)
   })
 
   it('suits rotate Rams, Crows, Masks, Tomes through the deck, whatever the card', () => {

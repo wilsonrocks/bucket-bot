@@ -71,6 +71,14 @@ export interface RankingCard {
   totalPlayers: number
 }
 
+/** Only for a player invited to Masters on the back of that year's results. */
+export interface MastersInvitationCard {
+  key: 'MASTERS_INVITATION'
+  /** How many players were invited that year, the player included. */
+  invited: number
+  accepted: boolean
+}
+
 export interface BuriedTeam {
   id: number
   name: string
@@ -163,6 +171,7 @@ export type Card =
   | PodiumsCard
   | EventsWonCard
   | RankingCard
+  | MastersInvitationCard
   | TeamCard
   | TeamRegionsCard
   | PaintingChallengeCard

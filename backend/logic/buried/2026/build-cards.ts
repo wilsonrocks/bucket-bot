@@ -59,6 +59,7 @@ interface PlayerInputs {
   results: ResultRow[];
   paintings: YearData["paintings"];
   paintingChallenge?: { entry: PaintingChallengeRow; months: number } | undefined;
+  mastersInvitation?: { accepted: boolean; invited: number } | undefined;
   organised: YearData["organised"];
   rankings: YearData["rankings"];
   factionRanks: Map<string, number>;
@@ -177,6 +178,11 @@ export function buildCards(input: PlayerInputs): Card[] {
     });
   }
 
+  if (input.mastersInvitation) {
+    const { accepted, invited } = input.mastersInvitation;
+    cards.push({ key: "MASTERS_INVITATION", invited, accepted });
+  }
+
   const { team } = input;
   if (team) {
     cards.push({
@@ -272,6 +278,7 @@ export function buildAllDecks(data: YearData): Map<number, Card[]> {
   }
 
   const challengeEntries = new Map(data.paintingChallenge.map((e) => [e.playerId, e]));
+  const invitations = new Map(data.mastersInvitations.map((i) => [i.playerId, i]));
 
   const eventCounts = [...results.values()].map((rs) => new Set(rs.map((r) => r.eventId)).size);
 
@@ -279,6 +286,7 @@ export function buildAllDecks(data: YearData): Map<number, Card[]> {
   for (const player of data.players) {
     const playerResults = results.get(player.id) ?? [];
     const challengeEntry = challengeEntries.get(player.id);
+    const invitation = invitations.get(player.id);
     decks.set(
       player.id,
       buildCards({
@@ -286,6 +294,10 @@ export function buildAllDecks(data: YearData): Map<number, Card[]> {
         results: playerResults,
         paintings: paintings.get(player.id) ?? [],
         paintingChallenge: challengeEntry && { entry: challengeEntry, months: data.months },
+        mastersInvitation: invitation && {
+          accepted: invitation.accepted,
+          invited: data.mastersInvitations.length,
+        },
         organised: organised.get(player.id) ?? [],
         rankings: rankings.get(player.id) ?? [],
         factionRanks: factionRanks.get(player.id) ?? new Map(),

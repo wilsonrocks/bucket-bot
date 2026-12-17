@@ -42,6 +42,11 @@ export interface PaintingChallengeRow {
   paintedSs: number;
 }
 
+export interface MastersInvitationRow {
+  playerId: number;
+  accepted: boolean;
+}
+
 export interface OrganisedRow {
   playerId: number;
   eventId: number;
@@ -98,6 +103,8 @@ export interface YearData {
   paintingChallenge: PaintingChallengeRow[];
   /** Whole months in the window (11 for 1 January to a 1 December cutoff). */
   months: number;
+  /** Everyone invited to Masters on the back of this year's results. */
+  mastersInvitations: MastersInvitationRow[];
   organised: OrganisedRow[];
   rankings: RankingRow[];
   factionRanks: FactionRankRow[];
@@ -246,6 +253,12 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
     .select(["player_id as playerId", "pledge_ss as pledgeSs", "painted_ss as paintedSs"])
     .execute();
 
+  const mastersInvitations = await db
+    .selectFrom("masters_invitation")
+    .where("year", "=", Number(start.slice(0, 4)))
+    .select(["player_id as playerId", "accepted"])
+    .execute();
+
   const playerIds = new Set<number>([
     ...results.map((r) => r.playerId!),
     ...organised.map((o) => o.playerId),
@@ -290,6 +303,7 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
     paintings: paintings.map((p) => ({ ...p, playerId: p.playerId! })),
     paintingChallenge,
     months: monthsBetween(start, end),
+    mastersInvitations,
     organised,
     rankings,
     factionRanks: factionRanks.flatMap((f) => {

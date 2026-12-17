@@ -15,6 +15,7 @@ import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppVenuesRouteImport } from './routes/_app/venues'
 import { Route as AppPaintingChallengeRouteImport } from './routes/_app/painting-challenge'
+import { Route as AppMastersInvitationsRouteImport } from './routes/_app/masters-invitations'
 import { Route as AppIdentitiesRouteImport } from './routes/_app/identities'
 import { Route as AppFeatureFlagsRouteImport } from './routes/_app/feature-flags'
 import { Route as AppBuriedRouteImport } from './routes/_app/buried'
@@ -63,6 +64,11 @@ const AppVenuesRoute = AppVenuesRouteImport.update({
 const AppPaintingChallengeRoute = AppPaintingChallengeRouteImport.update({
   id: '/painting-challenge',
   path: '/painting-challenge',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppMastersInvitationsRoute = AppMastersInvitationsRouteImport.update({
+  id: '/masters-invitations',
+  path: '/masters-invitations',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppIdentitiesRoute = AppIdentitiesRouteImport.update({
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/buried': typeof AppBuriedRoute
   '/feature-flags': typeof AppFeatureFlagsRoute
   '/identities': typeof AppIdentitiesRoute
+  '/masters-invitations': typeof AppMastersInvitationsRoute
   '/painting-challenge': typeof AppPaintingChallengeRoute
   '/venues': typeof AppVenuesRoute
   '/events/upcoming': typeof AppEventsUpcomingRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/buried': typeof AppBuriedRoute
   '/feature-flags': typeof AppFeatureFlagsRoute
   '/identities': typeof AppIdentitiesRoute
+  '/masters-invitations': typeof AppMastersInvitationsRoute
   '/painting-challenge': typeof AppPaintingChallengeRoute
   '/venues': typeof AppVenuesRoute
   '/events/upcoming': typeof AppEventsUpcomingRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/_app/buried': typeof AppBuriedRoute
   '/_app/feature-flags': typeof AppFeatureFlagsRoute
   '/_app/identities': typeof AppIdentitiesRoute
+  '/_app/masters-invitations': typeof AppMastersInvitationsRoute
   '/_app/painting-challenge': typeof AppPaintingChallengeRoute
   '/_app/venues': typeof AppVenuesRoute
   '/_app/events/upcoming': typeof AppEventsUpcomingRoute
@@ -261,6 +270,7 @@ export interface FileRouteTypes {
     | '/buried'
     | '/feature-flags'
     | '/identities'
+    | '/masters-invitations'
     | '/painting-challenge'
     | '/venues'
     | '/events/upcoming'
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/buried'
     | '/feature-flags'
     | '/identities'
+    | '/masters-invitations'
     | '/painting-challenge'
     | '/venues'
     | '/events/upcoming'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/_app/buried'
     | '/_app/feature-flags'
     | '/_app/identities'
+    | '/_app/masters-invitations'
     | '/_app/painting-challenge'
     | '/_app/venues'
     | '/_app/events/upcoming'
@@ -384,6 +396,13 @@ declare module '@tanstack/react-router' {
       path: '/painting-challenge'
       fullPath: '/painting-challenge'
       preLoaderRoute: typeof AppPaintingChallengeRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/masters-invitations': {
+      id: '/_app/masters-invitations'
+      path: '/masters-invitations'
+      fullPath: '/masters-invitations'
+      preLoaderRoute: typeof AppMastersInvitationsRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/identities': {
@@ -535,6 +554,7 @@ interface AppRouteRouteChildren {
   AppBuriedRoute: typeof AppBuriedRoute
   AppFeatureFlagsRoute: typeof AppFeatureFlagsRoute
   AppIdentitiesRoute: typeof AppIdentitiesRoute
+  AppMastersInvitationsRoute: typeof AppMastersInvitationsRoute
   AppPaintingChallengeRoute: typeof AppPaintingChallengeRoute
   AppVenuesRoute: typeof AppVenuesRoute
   AppEventsUpcomingRoute: typeof AppEventsUpcomingRoute
@@ -560,6 +580,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppBuriedRoute: AppBuriedRoute,
   AppFeatureFlagsRoute: AppFeatureFlagsRoute,
   AppIdentitiesRoute: AppIdentitiesRoute,
+  AppMastersInvitationsRoute: AppMastersInvitationsRoute,
   AppPaintingChallengeRoute: AppPaintingChallengeRoute,
   AppVenuesRoute: AppVenuesRoute,
   AppEventsUpcomingRoute: AppEventsUpcomingRoute,

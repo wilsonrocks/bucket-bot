@@ -1,5 +1,5 @@
 
-\restrict DXbaFBdja1NdiLR8XFYRC6THDfG1hLHvQTeh1BI3hebbgVv3frfM4ba3iqlQAWj
+\restrict 5jpFCyFSHGzJcVmvNqD2pNEBlQKVNLDeNW0qrdWMmgSbsjpfL966edNkJRYHuGM
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -138,6 +138,13 @@ CREATE TABLE public.image (
     height integer NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     original_ext text
+);
+
+CREATE TABLE public.masters_invitation (
+    year integer NOT NULL,
+    player_id integer NOT NULL,
+    accepted boolean DEFAULT false NOT NULL,
+    updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 CREATE TABLE public.membership (
@@ -523,6 +530,9 @@ ALTER TABLE ONLY public.identity_provider
 ALTER TABLE ONLY public.image
     ADD CONSTRAINT image_pkey PRIMARY KEY (key);
 
+ALTER TABLE ONLY public.masters_invitation
+    ADD CONSTRAINT masters_invitation_pkey PRIMARY KEY (year, player_id);
+
 ALTER TABLE ONLY public.membership
     ADD CONSTRAINT membership_no_overlapping_membership EXCLUDE USING gist (player_id WITH =, daterange(join_date, left_date) WITH &&);
 
@@ -661,6 +671,8 @@ CREATE INDEX idx_discord_user_search_vector ON public.discord_user USING gin (se
 
 CREATE INDEX idx_discord_user_username_trgm ON public.discord_user USING gin (discord_username public.gin_trgm_ops);
 
+CREATE INDEX idx_masters_invitation_player ON public.masters_invitation USING btree (player_id);
+
 CREATE INDEX idx_membership_player_id ON public.membership USING btree (player_id);
 
 CREATE INDEX idx_membership_team_id ON public.membership USING btree (team_id);
@@ -747,6 +759,9 @@ ALTER TABLE ONLY public.result
 
 ALTER TABLE ONLY public.ranking_snapshot_batch
     ADD CONSTRAINT fk_type_code FOREIGN KEY (type_code) REFERENCES public.ranking_snapshot_type(code);
+
+ALTER TABLE ONLY public.masters_invitation
+    ADD CONSTRAINT masters_invitation_player_id_fkey FOREIGN KEY (player_id) REFERENCES public.player(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY public.membership
     ADD CONSTRAINT membership_player_id_fkey FOREIGN KEY (player_id) REFERENCES public.player(id) ON DELETE CASCADE;
@@ -850,5 +865,5 @@ ALTER TABLE ONLY public.upcoming_event
 ALTER TABLE ONLY public.venue
     ADD CONSTRAINT venue_region_id_fkey FOREIGN KEY (region_id) REFERENCES public.region(id);
 
-\unrestrict DXbaFBdja1NdiLR8XFYRC6THDfG1hLHvQTeh1BI3hebbgVv3frfM4ba3iqlQAWj
+\unrestrict 5jpFCyFSHGzJcVmvNqD2pNEBlQKVNLDeNW0qrdWMmgSbsjpfL966edNkJRYHuGM
 

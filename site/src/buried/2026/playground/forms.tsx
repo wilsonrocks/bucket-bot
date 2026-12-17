@@ -148,6 +148,16 @@ export const FORMS: Forms = {
     )
   },
 
+  MASTERS_INVITATION: ({ value, onChange }) => {
+    const set = patcher(value, onChange)
+    return (
+      <>
+        <NumberField label="Players invited" value={value.invited} onChange={(invited) => set({ invited })} />
+        <CheckboxField label="Accepted" value={value.accepted} onChange={(accepted) => set({ accepted })} />
+      </>
+    )
+  },
+
   TEAM: ({ value, onChange }) => {
     const set = patcher(value, onChange)
     return (

@@ -28,6 +28,7 @@
   },
   { "key": "EVENTS_WON", "events": [{ "id": 30, "name": "The Lost Lands", "date": "2026-06-14", "players": 18, "place": 1 }] },
   { "key": "RANKING", "finalRank": 7, "bestRank": 3, "bestRankDate": "2026-06-15", "totalPlayers": 98 },
+  { "key": "MASTERS_INVITATION", "invited": 16, "accepted": true },
   {
     "key": "TEAM",
     "team": { "id": 3, "name": "The Fated Few", "brandColour": "#2c1091" },

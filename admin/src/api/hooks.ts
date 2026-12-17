@@ -13,6 +13,10 @@ import {
   useGetPaintingChallengeYear as useGetPaintingChallengeYearGenerated,
   usePutPaintingChallengeYearPlayerId as usePutPaintingChallengeYearPlayerIdGenerated,
   useDeletePaintingChallengeYearPlayerId as useDeletePaintingChallengeYearPlayerIdGenerated,
+  getGetMastersInvitationYearQueryKey,
+  useGetMastersInvitationYear as useGetMastersInvitationYearGenerated,
+  usePutMastersInvitationYearPlayerId as usePutMastersInvitationYearPlayerIdGenerated,
+  useDeleteMastersInvitationYearPlayerId as useDeleteMastersInvitationYearPlayerIdGenerated,
   getGetAchievementsQueryKey,
   useGetAchievements as useGetAchievementsGenerated,
   usePutAchievementsId as usePutAchievementsIdGenerated,
@@ -1168,4 +1172,28 @@ export const usePutPaintingChallenge = () =>
 export const useDeletePaintingChallenge = () =>
   useDeletePaintingChallengeYearPlayerIdGenerated({
     mutation: { onSuccess: useInvalidatePaintingChallenge() },
+  })
+
+// ── Masters invitations ────────────────────────────────────────────────────
+
+export const useGetMastersInvitations = (year: string) =>
+  useGetMastersInvitationYearGenerated(year, {
+    // A 403 throws in customFetch, so only 200s get here.
+    query: { select: (res) => (res.status === 200 ? res.data : []) },
+  })
+
+const useInvalidateMastersInvitations = () => {
+  const queryClient = useQueryClient()
+  return (_: unknown, { year }: { year: string }) =>
+    queryClient.invalidateQueries({ queryKey: getGetMastersInvitationYearQueryKey(year) })
+}
+
+export const usePutMastersInvitation = () =>
+  usePutMastersInvitationYearPlayerIdGenerated({
+    mutation: { onSuccess: useInvalidateMastersInvitations() },
+  })
+
+export const useDeleteMastersInvitation = () =>
+  useDeleteMastersInvitationYearPlayerIdGenerated({
+    mutation: { onSuccess: useInvalidateMastersInvitations() },
   })

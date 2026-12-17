@@ -53,6 +53,7 @@ function valueOf(card: Exclude<Card, { key: 'SUMMARY' }>): number {
     case 'PODIUMS': return card.events.length
     case 'EVENTS_WON': return card.events.length
     case 'RANKING': return card.finalRank
+    case 'MASTERS_INVITATION': return card.invited
     case 'TEAM': return card.rank ?? card.members
     case 'TEAM_REGIONS': return card.regions.length
     case 'PAINTING_CHALLENGE': return card.paintedSs

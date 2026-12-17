@@ -200,6 +200,14 @@ import {
   upsertPaintingChallengeRoute,
 } from "./v1-routes/painting-challenge";
 import {
+  deleteMastersInvitationHandler,
+  deleteMastersInvitationRoute,
+  getMastersInvitationsHandler,
+  getMastersInvitationsRoute,
+  upsertMastersInvitationHandler,
+  upsertMastersInvitationRoute,
+} from "./v1-routes/masters-invitation";
+import {
   addTourneyPhotosHandler,
   addTourneyPhotosRoute,
   deleteTourneyPhotoHandler,
@@ -436,6 +444,9 @@ v1Router.openapi(buriedDmAllRoute, buriedDmAllHandler);
 v1Router.openapi(getPaintingChallengeRoute, getPaintingChallengeHandler);
 v1Router.openapi(upsertPaintingChallengeRoute, upsertPaintingChallengeHandler);
 v1Router.openapi(deletePaintingChallengeRoute, deletePaintingChallengeHandler);
+v1Router.openapi(getMastersInvitationsRoute, getMastersInvitationsHandler);
+v1Router.openapi(upsertMastersInvitationRoute, upsertMastersInvitationHandler);
+v1Router.openapi(deleteMastersInvitationRoute, deleteMastersInvitationHandler);
 v1Router.openapi(createTeamRoute, createTeamHandler);
 v1Router.openapi(updateTeamRoute, updateTeamHandler);
 v1Router.openapi(deleteTeamRoute, deleteTeamHandler);

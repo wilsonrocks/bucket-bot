@@ -16,6 +16,8 @@ export const CardKey = {
   PODIUMS: "PODIUMS",
   EVENTS_WON: "EVENTS_WON",
   RANKING: "RANKING",
+  /** Only for a player invited to Masters on the back of that year's results. */
+  MASTERS_INVITATION: "MASTERS_INVITATION",
   /** Only for a player currently in a team. */
   TEAM: "TEAM",
   /** Only when the player's team scored the most points in at least one region. */
@@ -108,6 +110,13 @@ export const rankingCard = z.object({
   /** yyyy-MM-dd */
   bestRankDate: z.string(),
   totalPlayers: z.number(),
+});
+
+export const mastersInvitationCard = z.object({
+  key: z.literal(CardKey.MASTERS_INVITATION),
+  /** How many players were invited that year, the player included. */
+  invited: z.number(),
+  accepted: z.boolean(),
 });
 
 const teamSchema = z.object({
@@ -203,6 +212,7 @@ export const cardSchema = z.discriminatedUnion("key", [
   podiumsCard,
   eventsWonCard,
   rankingCard,
+  mastersInvitationCard,
   teamCard,
   teamRegionsCard,
   paintingChallengeCard,
