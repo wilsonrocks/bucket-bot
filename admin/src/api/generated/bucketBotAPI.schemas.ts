@@ -1149,6 +1149,11 @@ export type PostBuriedYearsYearGenerate409 = {
   error: string;
 };
 
+export type PostBuriedYearsYearDmTestBody = {
+  /** @pattern ^\d+$ */
+  discordUserId?: string;
+};
+
 export type PostBuriedYearsYearDmTest200 = {
   /** @nullable */
   playerId: number | null;

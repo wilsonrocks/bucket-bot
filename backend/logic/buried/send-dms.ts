@@ -104,7 +104,7 @@ export async function sendBuriedDms(
   return { sent, failed, skipped };
 }
 
-/** Sends the caller their own link (or a note that they have no deck), without marking anything sent. */
+/** Sends a Discord user their own link (or a note that they have no deck), without marking anything sent. */
 export async function sendBuriedTestDm(
   db: Kysely<DB>,
   year: number,

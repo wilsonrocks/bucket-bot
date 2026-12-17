@@ -166,9 +166,24 @@ export const generateBuriedHandler: RouteHandler<typeof generateBuriedRoute, App
 export const buriedTestDmRoute = createRoute({
   method: "post",
   path: "/buried/years/{year}/dm-test",
-  request: { params: YearParams },
+  request: {
+    params: YearParams,
+    body: {
+      content: {
+        "application/json": {
+          schema: z.object({
+            /** Who gets the test DM; the caller when absent. */
+            discordUserId: z.string().regex(/^\d+$/).optional(),
+          }),
+        },
+      },
+    },
+  },
   responses: {
-    200: { content: { "application/json": { schema: z.object({ playerId: z.number().nullable() }) } }, description: "Test DM sent to the caller" },
+    200: {
+      content: { "application/json": { schema: z.object({ playerId: z.number().nullable() }) } },
+      description: "Test DM sent to the chosen Discord user, or the caller",
+    },
     403: forbidden,
   },
 });
@@ -177,7 +192,8 @@ export const buriedTestDmHandler: RouteHandler<typeof buriedTestDmRoute, AppEnv>
   const userId = await requireReporter(c);
   if (!userId) return c.json({ error: "Forbidden" }, 403);
   const year = Number(c.req.valid("param").year);
-  return c.json(await sendBuriedTestDm(c.get("db"), year, userId), 200);
+  const recipient = c.req.valid("json").discordUserId ?? userId;
+  return c.json(await sendBuriedTestDm(c.get("db"), year, recipient), 200);
 };
 
 // ── POST /buried/years/{year}/dm-all ───────────────────────────────────────

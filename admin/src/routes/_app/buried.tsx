@@ -1,5 +1,6 @@
 import {
   uploadTeamImage,
+  useGetAllDiscordUsers,
   useGetBuriedYears,
   usePostBuriedYearsYearDmAll,
   usePostBuriedYearsYearDmTest,
@@ -9,6 +10,7 @@ import {
 import type { GetBuriedYears200Item } from '@/api/hooks'
 import { ImageUploader } from '@/components/ImageUploader'
 import { RequireRankingReporter } from '@/components/RequireRankingReporter'
+import { useAuth } from '@/hooks/useAuth'
 import { SITE_URL } from '@/helpers/site-url'
 import {
   Alert,
@@ -17,6 +19,7 @@ import {
   Button,
   Group,
   Paper,
+  Select,
   Stack,
   Switch,
   Text,
@@ -25,7 +28,7 @@ import {
 import { DatePickerInput } from '@mantine/dates'
 import { modals } from '@mantine/modals'
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 export const Route = createFileRoute('/_app/buried')({
   component: () => (
@@ -166,14 +169,8 @@ function BuriedYearPanel({ year }: { year: GetBuriedYears200Item }) {
               />
             </Group>
 
-            <Group>
-              <Button
-                variant="default"
-                loading={dmTest.isPending}
-                onClick={() => dmTest.mutate({ year: yearParam })}
-              >
-                Send test DM to me
-              </Button>
+            <Group align="flex-end">
+              <TestDm year={yearParam} send={dmTest.mutate} sending={dmTest.isPending} />
               <Button
                 color="red"
                 disabled={!published || year.dm_pending_count === 0}
@@ -237,4 +234,60 @@ function GenerationStatus({ year }: { year: GetBuriedYears200Item }) {
       </Alert>
     )
   return null
+}
+
+/** Pick who gets the test DM: you by default, or any Discord user on the server. */
+function TestDm({
+  year,
+  send,
+  sending,
+}: {
+  year: string
+  send: ReturnType<typeof usePostBuriedYearsYearDmTest>['mutate']
+  sending: boolean
+}) {
+  const auth = useAuth()
+  const { data: discordUsers } = useGetAllDiscordUsers()
+  const [chosen, setChosen] = useState<string | null>(null)
+
+  const options = useMemo(
+    () =>
+      (discordUsers ?? [])
+        .map((user) => ({
+          value: String(user.discord_user_id),
+          label: (user.name ||
+            user.discord_display_name ||
+            user.discord_username ||
+            user.discord_user_id) as string,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [discordUsers],
+  )
+  const me = discordUsers?.find((u) => u.discord_username === auth?.username)
+  const recipient = chosen ?? (me ? String(me.discord_user_id) : null)
+
+  return (
+    <>
+      <Select
+        label="Test DM to"
+        placeholder="Me"
+        data={options}
+        value={recipient}
+        onChange={setChosen}
+        searchable
+        allowDeselect={false}
+        limit={50}
+        w={240}
+      />
+      <Button
+        variant="default"
+        loading={sending}
+        onClick={() =>
+          send({ year, data: recipient ? { discordUserId: recipient } : {} })
+        }
+      >
+        Send test DM
+      </Button>
+    </>
+  )
 }

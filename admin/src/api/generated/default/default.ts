@@ -160,6 +160,7 @@ import type {
   PostBuriedYearsYearDmAll404,
   PostBuriedYearsYearDmTest200,
   PostBuriedYearsYearDmTest403,
+  PostBuriedYearsYearDmTestBody,
   PostBuriedYearsYearGenerate202,
   PostBuriedYearsYearGenerate403,
   PostBuriedYearsYearGenerate404,
@@ -6736,14 +6737,16 @@ export const getPostBuriedYearsYearDmTestUrl = (year: string,) => {
   return `/v1/buried/years/${year}/dm-test`
 }
 
-export const postBuriedYearsYearDmTest = async (year: string, options?: RequestInit): Promise<postBuriedYearsYearDmTestResponse> => {
+export const postBuriedYearsYearDmTest = async (year: string,
+    postBuriedYearsYearDmTestBody: PostBuriedYearsYearDmTestBody, options?: RequestInit): Promise<postBuriedYearsYearDmTestResponse> => {
   
   return customFetch<postBuriedYearsYearDmTestResponse>(getPostBuriedYearsYearDmTestUrl(year),
   {      
     ...options,
-    method: 'POST'
-    
-    
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      postBuriedYearsYearDmTestBody,)
   }
 );}
   
@@ -6751,8 +6754,8 @@ export const postBuriedYearsYearDmTest = async (year: string, options?: RequestI
 
 
 export const getPostBuriedYearsYearDmTestMutationOptions = <TError = PostBuriedYearsYearDmTest403,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string;data: PostBuriedYearsYearDmTestBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string;data: PostBuriedYearsYearDmTestBody}, TContext> => {
 
 const mutationKey = ['postBuriedYearsYearDmTest'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -6764,10 +6767,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, {year: string}> = (props) => {
-          const {year} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, {year: string;data: PostBuriedYearsYearDmTestBody}> = (props) => {
+          const {year,data} = props ?? {};
 
-          return  postBuriedYearsYearDmTest(year,requestOptions)
+          return  postBuriedYearsYearDmTest(year,data,requestOptions)
         }
 
 
@@ -6778,15 +6781,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostBuriedYearsYearDmTestMutationResult = NonNullable<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>>
-    
+    export type PostBuriedYearsYearDmTestMutationBody = PostBuriedYearsYearDmTestBody
     export type PostBuriedYearsYearDmTestMutationError = PostBuriedYearsYearDmTest403
 
     export const usePostBuriedYearsYearDmTest = <TError = PostBuriedYearsYearDmTest403,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string;data: PostBuriedYearsYearDmTestBody}, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>,
         TError,
-        {year: string},
+        {year: string;data: PostBuriedYearsYearDmTestBody},
         TContext
       > => {
       return useMutation(getPostBuriedYearsYearDmTestMutationOptions(options), queryClient);
