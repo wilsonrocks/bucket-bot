@@ -35,6 +35,22 @@ export interface Achievement {
   name: string;
 }
 
+export interface BuriedPlayer {
+  cards: Json;
+  dm_sent_at: Timestamp | null;
+  generated_at: Generated<Timestamp>;
+  player_id: number;
+  year: number;
+}
+
+export interface BuriedYear {
+  card_back_image_key: string | null;
+  created_at: Generated<Timestamp>;
+  cutoff_date: Timestamp;
+  published_at: Timestamp | null;
+  year: number;
+}
+
 export interface DiscordUser {
   created_at: Generated<Timestamp | null>;
   discord_avatar_url: string | null;
@@ -125,6 +141,13 @@ export interface Image {
   width: number;
 }
 
+export interface MastersInvitation {
+  accepted: Generated<boolean>;
+  player_id: number;
+  updated_at: Generated<Timestamp>;
+  year: number;
+}
+
 export interface Membership {
   created_at: Generated<Timestamp | null>;
   id: Generated<number>;
@@ -159,6 +182,14 @@ export interface PaintingCategory {
   id: Generated<number>;
   name: string;
   tourney_id: number;
+}
+
+export interface PaintingChallenge {
+  painted_ss: Generated<number>;
+  player_id: number;
+  pledge_ss: number;
+  updated_at: Generated<Timestamp>;
+  year: number;
 }
 
 export interface PaintingWinner {
@@ -385,6 +416,8 @@ export interface Venue {
 
 export interface DB {
   achievement: Achievement;
+  buried_player: BuriedPlayer;
+  buried_year: BuriedYear;
   discord_user: DiscordUser;
   faction: Faction;
   faction_snapshot: FactionSnapshot;
@@ -395,10 +428,12 @@ export interface DB {
   geometry_columns: GeometryColumns;
   identity_provider: IdentityProvider;
   image: Image;
+  masters_invitation: MastersInvitation;
   membership: Membership;
   page: Page;
   page_version: PageVersion;
   painting_category: PaintingCategory;
+  painting_challenge: PaintingChallenge;
   painting_winner: PaintingWinner;
   pipeline_job_step: PipelineJobStep;
   player: Player;

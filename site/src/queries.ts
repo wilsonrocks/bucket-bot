@@ -5,6 +5,7 @@ import { db } from './db-client'
 import { achievementsEnabled } from '#/helpers/achievements'
 import { prefixTsquery } from '#/helpers/prefix-tsquery'
 import { renderPageContent } from '#/helpers/render-page-content'
+import { buriedParser } from '#/buried/parsers'
 
 // ── Rankings ───────────────────────────────────────────────────────────────
 
@@ -1326,3 +1327,49 @@ export const navPages = createServerOnlyFn(
       .orderBy('page_version.title')
       .execute(),
 )
+
+// ── Malifaux Buried ────────────────────────────────────────────────────────
+
+/**
+ * A player's generated Buried deck, with malformed cards already dropped.
+ * Served by direct URL before the year is published (so a deck can be shared
+ * early); `published` says whether anything links to it yet.
+ */
+export const fetchBuried = createServerFn()
+  .inputValidator((d: { playerId: number; year: number }) => d)
+  .handler(async ({ data: { playerId, year } }) => {
+    const parse = buriedParser(year)
+    if (!parse || !Number.isInteger(playerId)) return null
+    const row = await db
+      .selectFrom('buried_player')
+      .innerJoin('buried_year', 'buried_year.year', 'buried_player.year')
+      .innerJoin('player', 'player.id', 'buried_player.player_id')
+      .where('buried_player.player_id', '=', playerId)
+      .where('buried_player.year', '=', year)
+      .select([
+        'player.name as playerName',
+        'buried_player.cards',
+        'buried_year.card_back_image_key as cardBackImageKey',
+        'buried_year.published_at as publishedAt',
+      ])
+      .executeTakeFirst()
+    if (!row) return null
+    const cards = parse(row.cards)
+    if (cards.length === 0) return null
+    const { publishedAt, ...rest } = row
+    return { ...rest, cards, published: publishedAt !== null }
+  })
+
+/** Years with a published Buried deck for this player, newest first, with each year's card back image. */
+export const fetchPlayerBuriedYears = createServerFn()
+  .inputValidator((d: { playerId: number }) => d)
+  .handler(async ({ data: { playerId } }) => {
+    return db
+      .selectFrom('buried_player')
+      .innerJoin('buried_year', 'buried_year.year', 'buried_player.year')
+      .where('buried_player.player_id', '=', playerId)
+      .where('buried_year.published_at', 'is not', null)
+      .select(['buried_player.year', 'buried_year.card_back_image_key as cardBackImageKey'])
+      .orderBy('buried_player.year', 'desc')
+      .execute()
+  })

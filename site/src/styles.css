@@ -78,3 +78,104 @@ body {
   & hr { @apply border-border; }
   & a { @apply text-blue-600 hover:underline dark:text-blue-400; }
 }
+
+/*
+ * Malifaux Buried. Desktop: a card lifts off the draw pile, turns over in the
+ * air and lands face up on the discard pile one card-width + gap (2rem) to the
+ * right; going back plays it in reverse. Mobile: cards slide in. The deck
+ * skips these entirely for prefers-reduced-motion (in JS, so the animationend
+ * it waits on never goes missing).
+ */
+@keyframes buried-deal {
+  0% {
+    transform: translate3d(var(--flight-from-x, 0px), var(--flight-from-y, 0px), 0) rotateY(0deg);
+  }
+  45% {
+    transform: translate3d(calc(-45% - 1rem), -7%, 160px) rotateY(80deg) rotateZ(3deg);
+  }
+  100% {
+    transform: translate3d(calc(-100% - 2rem + var(--flight-to-x, 0px)), var(--flight-to-y, 0px), 0) rotateY(180deg);
+  }
+}
+.buried-deal {
+  animation: buried-deal 0.7s cubic-bezier(0.3, 0.6, 0.25, 1) both;
+}
+.buried-return {
+  animation: buried-deal 0.6s cubic-bezier(0.3, 0.6, 0.25, 1) reverse both;
+}
+
+@keyframes buried-slide-next {
+  from {
+    transform: translateX(45%) rotate(4deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes buried-slide-prev {
+  from {
+    transform: translateX(-45%) rotate(-4deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.buried-slide-next {
+  animation: buried-slide-next 0.35s ease-out both;
+}
+.buried-slide-prev {
+  animation: buried-slide-prev 0.35s ease-out both;
+}
+
+/* Card writing fades in a piece at a time (delays set per piece). Not while
+   the card is in the air: it fades in once it lands. */
+@keyframes buried-fade {
+  from {
+    opacity: 0;
+  }
+}
+.buried-fade {
+  animation: buried-fade 0.13s ease-out both;
+}
+.buried-deal .buried-fade,
+.buried-return .buried-fade {
+  animation: none;
+  opacity: 0;
+}
+
+/* Card back: "Wrapped" gets struck through, then "Buried" fades in after it. */
+.buried-strike {
+  position: relative;
+  text-decoration: none;
+}
+.buried-strike::after {
+  content: '';
+  position: absolute;
+  left: -0.1em;
+  right: -0.1em;
+  top: 55%;
+  height: 0.09em;
+  background: currentColor;
+  transform-origin: left;
+  animation: buried-strike 0.5s ease-out 0.8s both;
+}
+@keyframes buried-strike {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+.buried-reveal {
+  animation: buried-fade 0.6s ease-out 1.4s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .buried-fade,
+  .buried-strike::after,
+  .buried-reveal {
+    animation: none;
+  }
+}

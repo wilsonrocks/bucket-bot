@@ -14,8 +14,11 @@ import { Route as LoggedInRouteImport } from './routes/logged-in'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppVenuesRouteImport } from './routes/_app/venues'
+import { Route as AppPaintingChallengeRouteImport } from './routes/_app/painting-challenge'
+import { Route as AppMastersInvitationsRouteImport } from './routes/_app/masters-invitations'
 import { Route as AppIdentitiesRouteImport } from './routes/_app/identities'
 import { Route as AppFeatureFlagsRouteImport } from './routes/_app/feature-flags'
+import { Route as AppBuriedRouteImport } from './routes/_app/buried'
 import { Route as AppBotChatRouteImport } from './routes/_app/bot-chat'
 import { Route as AppAchievementsRouteImport } from './routes/_app/achievements'
 import { Route as AppTeamsIndexRouteImport } from './routes/_app/teams/index'
@@ -58,6 +61,16 @@ const AppVenuesRoute = AppVenuesRouteImport.update({
   path: '/venues',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppPaintingChallengeRoute = AppPaintingChallengeRouteImport.update({
+  id: '/painting-challenge',
+  path: '/painting-challenge',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppMastersInvitationsRoute = AppMastersInvitationsRouteImport.update({
+  id: '/masters-invitations',
+  path: '/masters-invitations',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppIdentitiesRoute = AppIdentitiesRouteImport.update({
   id: '/identities',
   path: '/identities',
@@ -66,6 +79,11 @@ const AppIdentitiesRoute = AppIdentitiesRouteImport.update({
 const AppFeatureFlagsRoute = AppFeatureFlagsRouteImport.update({
   id: '/feature-flags',
   path: '/feature-flags',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppBuriedRoute = AppBuriedRouteImport.update({
+  id: '/buried',
+  path: '/buried',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppBotChatRoute = AppBotChatRouteImport.update({
@@ -161,8 +179,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/achievements': typeof AppAchievementsRoute
   '/bot-chat': typeof AppBotChatRoute
+  '/buried': typeof AppBuriedRoute
   '/feature-flags': typeof AppFeatureFlagsRoute
   '/identities': typeof AppIdentitiesRoute
+  '/masters-invitations': typeof AppMastersInvitationsRoute
+  '/painting-challenge': typeof AppPaintingChallengeRoute
   '/venues': typeof AppVenuesRoute
   '/events/upcoming': typeof AppEventsUpcomingRoute
   '/import/import-bot': typeof AppImportImportBotRoute
@@ -186,8 +207,11 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/achievements': typeof AppAchievementsRoute
   '/bot-chat': typeof AppBotChatRoute
+  '/buried': typeof AppBuriedRoute
   '/feature-flags': typeof AppFeatureFlagsRoute
   '/identities': typeof AppIdentitiesRoute
+  '/masters-invitations': typeof AppMastersInvitationsRoute
+  '/painting-challenge': typeof AppPaintingChallengeRoute
   '/venues': typeof AppVenuesRoute
   '/events/upcoming': typeof AppEventsUpcomingRoute
   '/import/import-bot': typeof AppImportImportBotRoute
@@ -213,8 +237,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/achievements': typeof AppAchievementsRoute
   '/_app/bot-chat': typeof AppBotChatRoute
+  '/_app/buried': typeof AppBuriedRoute
   '/_app/feature-flags': typeof AppFeatureFlagsRoute
   '/_app/identities': typeof AppIdentitiesRoute
+  '/_app/masters-invitations': typeof AppMastersInvitationsRoute
+  '/_app/painting-challenge': typeof AppPaintingChallengeRoute
   '/_app/venues': typeof AppVenuesRoute
   '/_app/events/upcoming': typeof AppEventsUpcomingRoute
   '/_app/import/import-bot': typeof AppImportImportBotRoute
@@ -240,8 +267,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/achievements'
     | '/bot-chat'
+    | '/buried'
     | '/feature-flags'
     | '/identities'
+    | '/masters-invitations'
+    | '/painting-challenge'
     | '/venues'
     | '/events/upcoming'
     | '/import/import-bot'
@@ -265,8 +295,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/achievements'
     | '/bot-chat'
+    | '/buried'
     | '/feature-flags'
     | '/identities'
+    | '/masters-invitations'
+    | '/painting-challenge'
     | '/venues'
     | '/events/upcoming'
     | '/import/import-bot'
@@ -291,8 +324,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/achievements'
     | '/_app/bot-chat'
+    | '/_app/buried'
     | '/_app/feature-flags'
     | '/_app/identities'
+    | '/_app/masters-invitations'
+    | '/_app/painting-challenge'
     | '/_app/venues'
     | '/_app/events/upcoming'
     | '/_app/import/import-bot'
@@ -355,6 +391,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppVenuesRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/painting-challenge': {
+      id: '/_app/painting-challenge'
+      path: '/painting-challenge'
+      fullPath: '/painting-challenge'
+      preLoaderRoute: typeof AppPaintingChallengeRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/masters-invitations': {
+      id: '/_app/masters-invitations'
+      path: '/masters-invitations'
+      fullPath: '/masters-invitations'
+      preLoaderRoute: typeof AppMastersInvitationsRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/identities': {
       id: '/_app/identities'
       path: '/identities'
@@ -367,6 +417,13 @@ declare module '@tanstack/react-router' {
       path: '/feature-flags'
       fullPath: '/feature-flags'
       preLoaderRoute: typeof AppFeatureFlagsRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/buried': {
+      id: '/_app/buried'
+      path: '/buried'
+      fullPath: '/buried'
+      preLoaderRoute: typeof AppBuriedRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/bot-chat': {
@@ -494,8 +551,11 @@ declare module '@tanstack/react-router' {
 interface AppRouteRouteChildren {
   AppAchievementsRoute: typeof AppAchievementsRoute
   AppBotChatRoute: typeof AppBotChatRoute
+  AppBuriedRoute: typeof AppBuriedRoute
   AppFeatureFlagsRoute: typeof AppFeatureFlagsRoute
   AppIdentitiesRoute: typeof AppIdentitiesRoute
+  AppMastersInvitationsRoute: typeof AppMastersInvitationsRoute
+  AppPaintingChallengeRoute: typeof AppPaintingChallengeRoute
   AppVenuesRoute: typeof AppVenuesRoute
   AppEventsUpcomingRoute: typeof AppEventsUpcomingRoute
   AppImportImportBotRoute: typeof AppImportImportBotRoute
@@ -517,8 +577,11 @@ interface AppRouteRouteChildren {
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAchievementsRoute: AppAchievementsRoute,
   AppBotChatRoute: AppBotChatRoute,
+  AppBuriedRoute: AppBuriedRoute,
   AppFeatureFlagsRoute: AppFeatureFlagsRoute,
   AppIdentitiesRoute: AppIdentitiesRoute,
+  AppMastersInvitationsRoute: AppMastersInvitationsRoute,
+  AppPaintingChallengeRoute: AppPaintingChallengeRoute,
   AppVenuesRoute: AppVenuesRoute,
   AppEventsUpcomingRoute: AppEventsUpcomingRoute,
   AppImportImportBotRoute: AppImportImportBotRoute,

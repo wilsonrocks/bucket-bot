@@ -24,9 +24,15 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  DeleteMastersInvitationYearPlayerId200,
+  DeleteMastersInvitationYearPlayerId403,
+  DeleteMastersInvitationYearPlayerId404,
   DeletePagesId200,
   DeletePagesId403,
   DeletePagesId404,
+  DeletePaintingChallengeYearPlayerId200,
+  DeletePaintingChallengeYearPlayerId403,
+  DeletePaintingChallengeYearPlayerId404,
   DeletePlayerIdDiscordUser200,
   DeletePlayerIdDiscordUser400,
   DeletePlayerIdDiscordUser403,
@@ -48,12 +54,16 @@ import type {
   GetAchievements200Item,
   GetAllDiscordUsers200Item,
   GetBotChatChannels200Item,
+  GetBuriedYears200Item,
+  GetBuriedYears403,
   GetFactionRankings200Item,
   GetFactionsOverTime200Item,
   GetFeatureFlags200Item,
   GetHasRole200,
   GetHasRole400,
   GetHasRole500,
+  GetMastersInvitationYear200Item,
+  GetMastersInvitationYear403,
   GetPages200Item,
   GetPages403,
   GetPagesId200,
@@ -66,6 +76,8 @@ import type {
   GetPagesIdVersionsVersion403,
   GetPagesIdVersionsVersion404,
   GetPaintingAll200Item,
+  GetPaintingChallengeYear200Item,
+  GetPaintingChallengeYear403,
   GetPaintingRecent200,
   GetPaintingRecent404,
   GetPipelineJobSteps200Item,
@@ -142,6 +154,17 @@ import type {
   PostBotEventId400,
   PostBotEventId502,
   PostBotEventIdBody,
+  PostBuriedYearsYearDmAll200,
+  PostBuriedYearsYearDmAll400,
+  PostBuriedYearsYearDmAll403,
+  PostBuriedYearsYearDmAll404,
+  PostBuriedYearsYearDmTest200,
+  PostBuriedYearsYearDmTest403,
+  PostBuriedYearsYearDmTestBody,
+  PostBuriedYearsYearGenerate202,
+  PostBuriedYearsYearGenerate403,
+  PostBuriedYearsYearGenerate404,
+  PostBuriedYearsYearGenerate409,
   PostCreateTeam201,
   PostCreateTeam403,
   PostCreateTeamBody,
@@ -230,6 +253,18 @@ import type {
   PutAchievementsId403,
   PutAchievementsId404,
   PutAchievementsIdBody,
+  PutBuriedYearsYear200,
+  PutBuriedYearsYear403,
+  PutBuriedYearsYear404,
+  PutBuriedYearsYearBody,
+  PutMastersInvitationYearPlayerId200,
+  PutMastersInvitationYearPlayerId403,
+  PutMastersInvitationYearPlayerId404,
+  PutMastersInvitationYearPlayerIdBody,
+  PutPaintingChallengeYearPlayerId200,
+  PutPaintingChallengeYearPlayerId403,
+  PutPaintingChallengeYearPlayerId404,
+  PutPaintingChallengeYearPlayerIdBody,
   PutPlayerId200,
   PutPlayerId400,
   PutPlayerId403,
@@ -6388,6 +6423,1056 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getPostUploadMutationOptions(options), queryClient);
+    }
+    export type getBuriedYearsResponse200 = {
+  data: GetBuriedYears200Item[]
+  status: 200
+}
+
+export type getBuriedYearsResponse403 = {
+  data: GetBuriedYears403
+  status: 403
+}
+
+export type getBuriedYearsResponseSuccess = (getBuriedYearsResponse200) & {
+  headers: Headers;
+};
+export type getBuriedYearsResponseError = (getBuriedYearsResponse403) & {
+  headers: Headers;
+};
+
+export type getBuriedYearsResponse = (getBuriedYearsResponseSuccess | getBuriedYearsResponseError)
+
+export const getGetBuriedYearsUrl = () => {
+
+
+  
+
+  return `/v1/buried/years`
+}
+
+export const getBuriedYears = async ( options?: RequestInit): Promise<getBuriedYearsResponse> => {
+  
+  return customFetch<getBuriedYearsResponse>(getGetBuriedYearsUrl(),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+  
+
+
+
+
+export const getGetBuriedYearsQueryKey = () => {
+    return [
+    `/v1/buried/years`
+    ] as const;
+    }
+
+    
+export const getGetBuriedYearsQueryOptions = <TData = Awaited<ReturnType<typeof getBuriedYears>>, TError = GetBuriedYears403>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuriedYears>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBuriedYearsQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBuriedYears>>> = ({ signal }) => getBuriedYears({ signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBuriedYears>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBuriedYearsQueryResult = NonNullable<Awaited<ReturnType<typeof getBuriedYears>>>
+export type GetBuriedYearsQueryError = GetBuriedYears403
+
+
+export function useGetBuriedYears<TData = Awaited<ReturnType<typeof getBuriedYears>>, TError = GetBuriedYears403>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuriedYears>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBuriedYears>>,
+          TError,
+          Awaited<ReturnType<typeof getBuriedYears>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBuriedYears<TData = Awaited<ReturnType<typeof getBuriedYears>>, TError = GetBuriedYears403>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuriedYears>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBuriedYears>>,
+          TError,
+          Awaited<ReturnType<typeof getBuriedYears>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBuriedYears<TData = Awaited<ReturnType<typeof getBuriedYears>>, TError = GetBuriedYears403>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuriedYears>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetBuriedYears<TData = Awaited<ReturnType<typeof getBuriedYears>>, TError = GetBuriedYears403>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuriedYears>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBuriedYearsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+export type putBuriedYearsYearResponse200 = {
+  data: PutBuriedYearsYear200
+  status: 200
+}
+
+export type putBuriedYearsYearResponse403 = {
+  data: PutBuriedYearsYear403
+  status: 403
+}
+
+export type putBuriedYearsYearResponse404 = {
+  data: PutBuriedYearsYear404
+  status: 404
+}
+
+export type putBuriedYearsYearResponseSuccess = (putBuriedYearsYearResponse200) & {
+  headers: Headers;
+};
+export type putBuriedYearsYearResponseError = (putBuriedYearsYearResponse403 | putBuriedYearsYearResponse404) & {
+  headers: Headers;
+};
+
+export type putBuriedYearsYearResponse = (putBuriedYearsYearResponseSuccess | putBuriedYearsYearResponseError)
+
+export const getPutBuriedYearsYearUrl = (year: string,) => {
+
+
+  
+
+  return `/v1/buried/years/${year}`
+}
+
+export const putBuriedYearsYear = async (year: string,
+    putBuriedYearsYearBody: PutBuriedYearsYearBody, options?: RequestInit): Promise<putBuriedYearsYearResponse> => {
+  
+  return customFetch<putBuriedYearsYearResponse>(getPutBuriedYearsYearUrl(year),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      putBuriedYearsYearBody,)
+  }
+);}
+  
+
+
+
+export const getPutBuriedYearsYearMutationOptions = <TError = PutBuriedYearsYear403 | PutBuriedYearsYear404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putBuriedYearsYear>>, TError,{year: string;data: PutBuriedYearsYearBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putBuriedYearsYear>>, TError,{year: string;data: PutBuriedYearsYearBody}, TContext> => {
+
+const mutationKey = ['putBuriedYearsYear'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putBuriedYearsYear>>, {year: string;data: PutBuriedYearsYearBody}> = (props) => {
+          const {year,data} = props ?? {};
+
+          return  putBuriedYearsYear(year,data,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutBuriedYearsYearMutationResult = NonNullable<Awaited<ReturnType<typeof putBuriedYearsYear>>>
+    export type PutBuriedYearsYearMutationBody = PutBuriedYearsYearBody
+    export type PutBuriedYearsYearMutationError = PutBuriedYearsYear403 | PutBuriedYearsYear404
+
+    export const usePutBuriedYearsYear = <TError = PutBuriedYearsYear403 | PutBuriedYearsYear404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putBuriedYearsYear>>, TError,{year: string;data: PutBuriedYearsYearBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putBuriedYearsYear>>,
+        TError,
+        {year: string;data: PutBuriedYearsYearBody},
+        TContext
+      > => {
+      return useMutation(getPutBuriedYearsYearMutationOptions(options), queryClient);
+    }
+    export type postBuriedYearsYearGenerateResponse202 = {
+  data: PostBuriedYearsYearGenerate202
+  status: 202
+}
+
+export type postBuriedYearsYearGenerateResponse403 = {
+  data: PostBuriedYearsYearGenerate403
+  status: 403
+}
+
+export type postBuriedYearsYearGenerateResponse404 = {
+  data: PostBuriedYearsYearGenerate404
+  status: 404
+}
+
+export type postBuriedYearsYearGenerateResponse409 = {
+  data: PostBuriedYearsYearGenerate409
+  status: 409
+}
+
+export type postBuriedYearsYearGenerateResponseSuccess = (postBuriedYearsYearGenerateResponse202) & {
+  headers: Headers;
+};
+export type postBuriedYearsYearGenerateResponseError = (postBuriedYearsYearGenerateResponse403 | postBuriedYearsYearGenerateResponse404 | postBuriedYearsYearGenerateResponse409) & {
+  headers: Headers;
+};
+
+export type postBuriedYearsYearGenerateResponse = (postBuriedYearsYearGenerateResponseSuccess | postBuriedYearsYearGenerateResponseError)
+
+export const getPostBuriedYearsYearGenerateUrl = (year: string,) => {
+
+
+  
+
+  return `/v1/buried/years/${year}/generate`
+}
+
+export const postBuriedYearsYearGenerate = async (year: string, options?: RequestInit): Promise<postBuriedYearsYearGenerateResponse> => {
+  
+  return customFetch<postBuriedYearsYearGenerateResponse>(getPostBuriedYearsYearGenerateUrl(year),
+  {      
+    ...options,
+    method: 'POST'
+    
+    
+  }
+);}
+  
+
+
+
+export const getPostBuriedYearsYearGenerateMutationOptions = <TError = PostBuriedYearsYearGenerate403 | PostBuriedYearsYearGenerate404 | PostBuriedYearsYearGenerate409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearGenerate>>, TError,{year: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearGenerate>>, TError,{year: string}, TContext> => {
+
+const mutationKey = ['postBuriedYearsYearGenerate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBuriedYearsYearGenerate>>, {year: string}> = (props) => {
+          const {year} = props ?? {};
+
+          return  postBuriedYearsYearGenerate(year,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostBuriedYearsYearGenerateMutationResult = NonNullable<Awaited<ReturnType<typeof postBuriedYearsYearGenerate>>>
+    
+    export type PostBuriedYearsYearGenerateMutationError = PostBuriedYearsYearGenerate403 | PostBuriedYearsYearGenerate404 | PostBuriedYearsYearGenerate409
+
+    export const usePostBuriedYearsYearGenerate = <TError = PostBuriedYearsYearGenerate403 | PostBuriedYearsYearGenerate404 | PostBuriedYearsYearGenerate409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearGenerate>>, TError,{year: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postBuriedYearsYearGenerate>>,
+        TError,
+        {year: string},
+        TContext
+      > => {
+      return useMutation(getPostBuriedYearsYearGenerateMutationOptions(options), queryClient);
+    }
+    export type postBuriedYearsYearDmTestResponse200 = {
+  data: PostBuriedYearsYearDmTest200
+  status: 200
+}
+
+export type postBuriedYearsYearDmTestResponse403 = {
+  data: PostBuriedYearsYearDmTest403
+  status: 403
+}
+
+export type postBuriedYearsYearDmTestResponseSuccess = (postBuriedYearsYearDmTestResponse200) & {
+  headers: Headers;
+};
+export type postBuriedYearsYearDmTestResponseError = (postBuriedYearsYearDmTestResponse403) & {
+  headers: Headers;
+};
+
+export type postBuriedYearsYearDmTestResponse = (postBuriedYearsYearDmTestResponseSuccess | postBuriedYearsYearDmTestResponseError)
+
+export const getPostBuriedYearsYearDmTestUrl = (year: string,) => {
+
+
+  
+
+  return `/v1/buried/years/${year}/dm-test`
+}
+
+export const postBuriedYearsYearDmTest = async (year: string,
+    postBuriedYearsYearDmTestBody: PostBuriedYearsYearDmTestBody, options?: RequestInit): Promise<postBuriedYearsYearDmTestResponse> => {
+  
+  return customFetch<postBuriedYearsYearDmTestResponse>(getPostBuriedYearsYearDmTestUrl(year),
+  {      
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      postBuriedYearsYearDmTestBody,)
+  }
+);}
+  
+
+
+
+export const getPostBuriedYearsYearDmTestMutationOptions = <TError = PostBuriedYearsYearDmTest403,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string;data: PostBuriedYearsYearDmTestBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string;data: PostBuriedYearsYearDmTestBody}, TContext> => {
+
+const mutationKey = ['postBuriedYearsYearDmTest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, {year: string;data: PostBuriedYearsYearDmTestBody}> = (props) => {
+          const {year,data} = props ?? {};
+
+          return  postBuriedYearsYearDmTest(year,data,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostBuriedYearsYearDmTestMutationResult = NonNullable<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>>
+    export type PostBuriedYearsYearDmTestMutationBody = PostBuriedYearsYearDmTestBody
+    export type PostBuriedYearsYearDmTestMutationError = PostBuriedYearsYearDmTest403
+
+    export const usePostBuriedYearsYearDmTest = <TError = PostBuriedYearsYearDmTest403,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>, TError,{year: string;data: PostBuriedYearsYearDmTestBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postBuriedYearsYearDmTest>>,
+        TError,
+        {year: string;data: PostBuriedYearsYearDmTestBody},
+        TContext
+      > => {
+      return useMutation(getPostBuriedYearsYearDmTestMutationOptions(options), queryClient);
+    }
+    export type postBuriedYearsYearDmAllResponse200 = {
+  data: PostBuriedYearsYearDmAll200
+  status: 200
+}
+
+export type postBuriedYearsYearDmAllResponse400 = {
+  data: PostBuriedYearsYearDmAll400
+  status: 400
+}
+
+export type postBuriedYearsYearDmAllResponse403 = {
+  data: PostBuriedYearsYearDmAll403
+  status: 403
+}
+
+export type postBuriedYearsYearDmAllResponse404 = {
+  data: PostBuriedYearsYearDmAll404
+  status: 404
+}
+
+export type postBuriedYearsYearDmAllResponseSuccess = (postBuriedYearsYearDmAllResponse200) & {
+  headers: Headers;
+};
+export type postBuriedYearsYearDmAllResponseError = (postBuriedYearsYearDmAllResponse400 | postBuriedYearsYearDmAllResponse403 | postBuriedYearsYearDmAllResponse404) & {
+  headers: Headers;
+};
+
+export type postBuriedYearsYearDmAllResponse = (postBuriedYearsYearDmAllResponseSuccess | postBuriedYearsYearDmAllResponseError)
+
+export const getPostBuriedYearsYearDmAllUrl = (year: string,) => {
+
+
+  
+
+  return `/v1/buried/years/${year}/dm-all`
+}
+
+export const postBuriedYearsYearDmAll = async (year: string, options?: RequestInit): Promise<postBuriedYearsYearDmAllResponse> => {
+  
+  return customFetch<postBuriedYearsYearDmAllResponse>(getPostBuriedYearsYearDmAllUrl(year),
+  {      
+    ...options,
+    method: 'POST'
+    
+    
+  }
+);}
+  
+
+
+
+export const getPostBuriedYearsYearDmAllMutationOptions = <TError = PostBuriedYearsYearDmAll400 | PostBuriedYearsYearDmAll403 | PostBuriedYearsYearDmAll404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>, TError,{year: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>, TError,{year: string}, TContext> => {
+
+const mutationKey = ['postBuriedYearsYearDmAll'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>, {year: string}> = (props) => {
+          const {year} = props ?? {};
+
+          return  postBuriedYearsYearDmAll(year,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostBuriedYearsYearDmAllMutationResult = NonNullable<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>>
+    
+    export type PostBuriedYearsYearDmAllMutationError = PostBuriedYearsYearDmAll400 | PostBuriedYearsYearDmAll403 | PostBuriedYearsYearDmAll404
+
+    export const usePostBuriedYearsYearDmAll = <TError = PostBuriedYearsYearDmAll400 | PostBuriedYearsYearDmAll403 | PostBuriedYearsYearDmAll404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>, TError,{year: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>,
+        TError,
+        {year: string},
+        TContext
+      > => {
+      return useMutation(getPostBuriedYearsYearDmAllMutationOptions(options), queryClient);
+    }
+    export type getPaintingChallengeYearResponse200 = {
+  data: GetPaintingChallengeYear200Item[]
+  status: 200
+}
+
+export type getPaintingChallengeYearResponse403 = {
+  data: GetPaintingChallengeYear403
+  status: 403
+}
+
+export type getPaintingChallengeYearResponseSuccess = (getPaintingChallengeYearResponse200) & {
+  headers: Headers;
+};
+export type getPaintingChallengeYearResponseError = (getPaintingChallengeYearResponse403) & {
+  headers: Headers;
+};
+
+export type getPaintingChallengeYearResponse = (getPaintingChallengeYearResponseSuccess | getPaintingChallengeYearResponseError)
+
+export const getGetPaintingChallengeYearUrl = (year: string,) => {
+
+
+  
+
+  return `/v1/painting-challenge/${year}`
+}
+
+export const getPaintingChallengeYear = async (year: string, options?: RequestInit): Promise<getPaintingChallengeYearResponse> => {
+  
+  return customFetch<getPaintingChallengeYearResponse>(getGetPaintingChallengeYearUrl(year),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+  
+
+
+
+
+export const getGetPaintingChallengeYearQueryKey = (year: string,) => {
+    return [
+    `/v1/painting-challenge/${year}`
+    ] as const;
+    }
+
+    
+export const getGetPaintingChallengeYearQueryOptions = <TData = Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError = GetPaintingChallengeYear403>(year: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPaintingChallengeYearQueryKey(year);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPaintingChallengeYear>>> = ({ signal }) => getPaintingChallengeYear(year, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(year), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPaintingChallengeYearQueryResult = NonNullable<Awaited<ReturnType<typeof getPaintingChallengeYear>>>
+export type GetPaintingChallengeYearQueryError = GetPaintingChallengeYear403
+
+
+export function useGetPaintingChallengeYear<TData = Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError = GetPaintingChallengeYear403>(
+ year: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPaintingChallengeYear>>,
+          TError,
+          Awaited<ReturnType<typeof getPaintingChallengeYear>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPaintingChallengeYear<TData = Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError = GetPaintingChallengeYear403>(
+ year: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPaintingChallengeYear>>,
+          TError,
+          Awaited<ReturnType<typeof getPaintingChallengeYear>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPaintingChallengeYear<TData = Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError = GetPaintingChallengeYear403>(
+ year: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPaintingChallengeYear<TData = Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError = GetPaintingChallengeYear403>(
+ year: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaintingChallengeYear>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPaintingChallengeYearQueryOptions(year,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+export type putPaintingChallengeYearPlayerIdResponse200 = {
+  data: PutPaintingChallengeYearPlayerId200
+  status: 200
+}
+
+export type putPaintingChallengeYearPlayerIdResponse403 = {
+  data: PutPaintingChallengeYearPlayerId403
+  status: 403
+}
+
+export type putPaintingChallengeYearPlayerIdResponse404 = {
+  data: PutPaintingChallengeYearPlayerId404
+  status: 404
+}
+
+export type putPaintingChallengeYearPlayerIdResponseSuccess = (putPaintingChallengeYearPlayerIdResponse200) & {
+  headers: Headers;
+};
+export type putPaintingChallengeYearPlayerIdResponseError = (putPaintingChallengeYearPlayerIdResponse403 | putPaintingChallengeYearPlayerIdResponse404) & {
+  headers: Headers;
+};
+
+export type putPaintingChallengeYearPlayerIdResponse = (putPaintingChallengeYearPlayerIdResponseSuccess | putPaintingChallengeYearPlayerIdResponseError)
+
+export const getPutPaintingChallengeYearPlayerIdUrl = (year: string,
+    playerId: string,) => {
+
+
+  
+
+  return `/v1/painting-challenge/${year}/${playerId}`
+}
+
+export const putPaintingChallengeYearPlayerId = async (year: string,
+    playerId: string,
+    putPaintingChallengeYearPlayerIdBody: PutPaintingChallengeYearPlayerIdBody, options?: RequestInit): Promise<putPaintingChallengeYearPlayerIdResponse> => {
+  
+  return customFetch<putPaintingChallengeYearPlayerIdResponse>(getPutPaintingChallengeYearPlayerIdUrl(year,playerId),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      putPaintingChallengeYearPlayerIdBody,)
+  }
+);}
+  
+
+
+
+export const getPutPaintingChallengeYearPlayerIdMutationOptions = <TError = PutPaintingChallengeYearPlayerId403 | PutPaintingChallengeYearPlayerId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putPaintingChallengeYearPlayerId>>, TError,{year: string;playerId: string;data: PutPaintingChallengeYearPlayerIdBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putPaintingChallengeYearPlayerId>>, TError,{year: string;playerId: string;data: PutPaintingChallengeYearPlayerIdBody}, TContext> => {
+
+const mutationKey = ['putPaintingChallengeYearPlayerId'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putPaintingChallengeYearPlayerId>>, {year: string;playerId: string;data: PutPaintingChallengeYearPlayerIdBody}> = (props) => {
+          const {year,playerId,data} = props ?? {};
+
+          return  putPaintingChallengeYearPlayerId(year,playerId,data,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutPaintingChallengeYearPlayerIdMutationResult = NonNullable<Awaited<ReturnType<typeof putPaintingChallengeYearPlayerId>>>
+    export type PutPaintingChallengeYearPlayerIdMutationBody = PutPaintingChallengeYearPlayerIdBody
+    export type PutPaintingChallengeYearPlayerIdMutationError = PutPaintingChallengeYearPlayerId403 | PutPaintingChallengeYearPlayerId404
+
+    export const usePutPaintingChallengeYearPlayerId = <TError = PutPaintingChallengeYearPlayerId403 | PutPaintingChallengeYearPlayerId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putPaintingChallengeYearPlayerId>>, TError,{year: string;playerId: string;data: PutPaintingChallengeYearPlayerIdBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putPaintingChallengeYearPlayerId>>,
+        TError,
+        {year: string;playerId: string;data: PutPaintingChallengeYearPlayerIdBody},
+        TContext
+      > => {
+      return useMutation(getPutPaintingChallengeYearPlayerIdMutationOptions(options), queryClient);
+    }
+    export type deletePaintingChallengeYearPlayerIdResponse200 = {
+  data: DeletePaintingChallengeYearPlayerId200
+  status: 200
+}
+
+export type deletePaintingChallengeYearPlayerIdResponse403 = {
+  data: DeletePaintingChallengeYearPlayerId403
+  status: 403
+}
+
+export type deletePaintingChallengeYearPlayerIdResponse404 = {
+  data: DeletePaintingChallengeYearPlayerId404
+  status: 404
+}
+
+export type deletePaintingChallengeYearPlayerIdResponseSuccess = (deletePaintingChallengeYearPlayerIdResponse200) & {
+  headers: Headers;
+};
+export type deletePaintingChallengeYearPlayerIdResponseError = (deletePaintingChallengeYearPlayerIdResponse403 | deletePaintingChallengeYearPlayerIdResponse404) & {
+  headers: Headers;
+};
+
+export type deletePaintingChallengeYearPlayerIdResponse = (deletePaintingChallengeYearPlayerIdResponseSuccess | deletePaintingChallengeYearPlayerIdResponseError)
+
+export const getDeletePaintingChallengeYearPlayerIdUrl = (year: string,
+    playerId: string,) => {
+
+
+  
+
+  return `/v1/painting-challenge/${year}/${playerId}`
+}
+
+export const deletePaintingChallengeYearPlayerId = async (year: string,
+    playerId: string, options?: RequestInit): Promise<deletePaintingChallengeYearPlayerIdResponse> => {
+  
+  return customFetch<deletePaintingChallengeYearPlayerIdResponse>(getDeletePaintingChallengeYearPlayerIdUrl(year,playerId),
+  {      
+    ...options,
+    method: 'DELETE'
+    
+    
+  }
+);}
+  
+
+
+
+export const getDeletePaintingChallengeYearPlayerIdMutationOptions = <TError = DeletePaintingChallengeYearPlayerId403 | DeletePaintingChallengeYearPlayerId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePaintingChallengeYearPlayerId>>, TError,{year: string;playerId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePaintingChallengeYearPlayerId>>, TError,{year: string;playerId: string}, TContext> => {
+
+const mutationKey = ['deletePaintingChallengeYearPlayerId'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePaintingChallengeYearPlayerId>>, {year: string;playerId: string}> = (props) => {
+          const {year,playerId} = props ?? {};
+
+          return  deletePaintingChallengeYearPlayerId(year,playerId,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePaintingChallengeYearPlayerIdMutationResult = NonNullable<Awaited<ReturnType<typeof deletePaintingChallengeYearPlayerId>>>
+    
+    export type DeletePaintingChallengeYearPlayerIdMutationError = DeletePaintingChallengeYearPlayerId403 | DeletePaintingChallengeYearPlayerId404
+
+    export const useDeletePaintingChallengeYearPlayerId = <TError = DeletePaintingChallengeYearPlayerId403 | DeletePaintingChallengeYearPlayerId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePaintingChallengeYearPlayerId>>, TError,{year: string;playerId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deletePaintingChallengeYearPlayerId>>,
+        TError,
+        {year: string;playerId: string},
+        TContext
+      > => {
+      return useMutation(getDeletePaintingChallengeYearPlayerIdMutationOptions(options), queryClient);
+    }
+    export type getMastersInvitationYearResponse200 = {
+  data: GetMastersInvitationYear200Item[]
+  status: 200
+}
+
+export type getMastersInvitationYearResponse403 = {
+  data: GetMastersInvitationYear403
+  status: 403
+}
+
+export type getMastersInvitationYearResponseSuccess = (getMastersInvitationYearResponse200) & {
+  headers: Headers;
+};
+export type getMastersInvitationYearResponseError = (getMastersInvitationYearResponse403) & {
+  headers: Headers;
+};
+
+export type getMastersInvitationYearResponse = (getMastersInvitationYearResponseSuccess | getMastersInvitationYearResponseError)
+
+export const getGetMastersInvitationYearUrl = (year: string,) => {
+
+
+  
+
+  return `/v1/masters-invitation/${year}`
+}
+
+export const getMastersInvitationYear = async (year: string, options?: RequestInit): Promise<getMastersInvitationYearResponse> => {
+  
+  return customFetch<getMastersInvitationYearResponse>(getGetMastersInvitationYearUrl(year),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+  
+
+
+
+
+export const getGetMastersInvitationYearQueryKey = (year: string,) => {
+    return [
+    `/v1/masters-invitation/${year}`
+    ] as const;
+    }
+
+    
+export const getGetMastersInvitationYearQueryOptions = <TData = Awaited<ReturnType<typeof getMastersInvitationYear>>, TError = GetMastersInvitationYear403>(year: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMastersInvitationYear>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMastersInvitationYearQueryKey(year);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMastersInvitationYear>>> = ({ signal }) => getMastersInvitationYear(year, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(year), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMastersInvitationYear>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMastersInvitationYearQueryResult = NonNullable<Awaited<ReturnType<typeof getMastersInvitationYear>>>
+export type GetMastersInvitationYearQueryError = GetMastersInvitationYear403
+
+
+export function useGetMastersInvitationYear<TData = Awaited<ReturnType<typeof getMastersInvitationYear>>, TError = GetMastersInvitationYear403>(
+ year: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMastersInvitationYear>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMastersInvitationYear>>,
+          TError,
+          Awaited<ReturnType<typeof getMastersInvitationYear>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMastersInvitationYear<TData = Awaited<ReturnType<typeof getMastersInvitationYear>>, TError = GetMastersInvitationYear403>(
+ year: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMastersInvitationYear>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMastersInvitationYear>>,
+          TError,
+          Awaited<ReturnType<typeof getMastersInvitationYear>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMastersInvitationYear<TData = Awaited<ReturnType<typeof getMastersInvitationYear>>, TError = GetMastersInvitationYear403>(
+ year: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMastersInvitationYear>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMastersInvitationYear<TData = Awaited<ReturnType<typeof getMastersInvitationYear>>, TError = GetMastersInvitationYear403>(
+ year: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMastersInvitationYear>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMastersInvitationYearQueryOptions(year,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+export type putMastersInvitationYearPlayerIdResponse200 = {
+  data: PutMastersInvitationYearPlayerId200
+  status: 200
+}
+
+export type putMastersInvitationYearPlayerIdResponse403 = {
+  data: PutMastersInvitationYearPlayerId403
+  status: 403
+}
+
+export type putMastersInvitationYearPlayerIdResponse404 = {
+  data: PutMastersInvitationYearPlayerId404
+  status: 404
+}
+
+export type putMastersInvitationYearPlayerIdResponseSuccess = (putMastersInvitationYearPlayerIdResponse200) & {
+  headers: Headers;
+};
+export type putMastersInvitationYearPlayerIdResponseError = (putMastersInvitationYearPlayerIdResponse403 | putMastersInvitationYearPlayerIdResponse404) & {
+  headers: Headers;
+};
+
+export type putMastersInvitationYearPlayerIdResponse = (putMastersInvitationYearPlayerIdResponseSuccess | putMastersInvitationYearPlayerIdResponseError)
+
+export const getPutMastersInvitationYearPlayerIdUrl = (year: string,
+    playerId: string,) => {
+
+
+  
+
+  return `/v1/masters-invitation/${year}/${playerId}`
+}
+
+export const putMastersInvitationYearPlayerId = async (year: string,
+    playerId: string,
+    putMastersInvitationYearPlayerIdBody: PutMastersInvitationYearPlayerIdBody, options?: RequestInit): Promise<putMastersInvitationYearPlayerIdResponse> => {
+  
+  return customFetch<putMastersInvitationYearPlayerIdResponse>(getPutMastersInvitationYearPlayerIdUrl(year,playerId),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      putMastersInvitationYearPlayerIdBody,)
+  }
+);}
+  
+
+
+
+export const getPutMastersInvitationYearPlayerIdMutationOptions = <TError = PutMastersInvitationYearPlayerId403 | PutMastersInvitationYearPlayerId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putMastersInvitationYearPlayerId>>, TError,{year: string;playerId: string;data: PutMastersInvitationYearPlayerIdBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putMastersInvitationYearPlayerId>>, TError,{year: string;playerId: string;data: PutMastersInvitationYearPlayerIdBody}, TContext> => {
+
+const mutationKey = ['putMastersInvitationYearPlayerId'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putMastersInvitationYearPlayerId>>, {year: string;playerId: string;data: PutMastersInvitationYearPlayerIdBody}> = (props) => {
+          const {year,playerId,data} = props ?? {};
+
+          return  putMastersInvitationYearPlayerId(year,playerId,data,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutMastersInvitationYearPlayerIdMutationResult = NonNullable<Awaited<ReturnType<typeof putMastersInvitationYearPlayerId>>>
+    export type PutMastersInvitationYearPlayerIdMutationBody = PutMastersInvitationYearPlayerIdBody
+    export type PutMastersInvitationYearPlayerIdMutationError = PutMastersInvitationYearPlayerId403 | PutMastersInvitationYearPlayerId404
+
+    export const usePutMastersInvitationYearPlayerId = <TError = PutMastersInvitationYearPlayerId403 | PutMastersInvitationYearPlayerId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putMastersInvitationYearPlayerId>>, TError,{year: string;playerId: string;data: PutMastersInvitationYearPlayerIdBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putMastersInvitationYearPlayerId>>,
+        TError,
+        {year: string;playerId: string;data: PutMastersInvitationYearPlayerIdBody},
+        TContext
+      > => {
+      return useMutation(getPutMastersInvitationYearPlayerIdMutationOptions(options), queryClient);
+    }
+    export type deleteMastersInvitationYearPlayerIdResponse200 = {
+  data: DeleteMastersInvitationYearPlayerId200
+  status: 200
+}
+
+export type deleteMastersInvitationYearPlayerIdResponse403 = {
+  data: DeleteMastersInvitationYearPlayerId403
+  status: 403
+}
+
+export type deleteMastersInvitationYearPlayerIdResponse404 = {
+  data: DeleteMastersInvitationYearPlayerId404
+  status: 404
+}
+
+export type deleteMastersInvitationYearPlayerIdResponseSuccess = (deleteMastersInvitationYearPlayerIdResponse200) & {
+  headers: Headers;
+};
+export type deleteMastersInvitationYearPlayerIdResponseError = (deleteMastersInvitationYearPlayerIdResponse403 | deleteMastersInvitationYearPlayerIdResponse404) & {
+  headers: Headers;
+};
+
+export type deleteMastersInvitationYearPlayerIdResponse = (deleteMastersInvitationYearPlayerIdResponseSuccess | deleteMastersInvitationYearPlayerIdResponseError)
+
+export const getDeleteMastersInvitationYearPlayerIdUrl = (year: string,
+    playerId: string,) => {
+
+
+  
+
+  return `/v1/masters-invitation/${year}/${playerId}`
+}
+
+export const deleteMastersInvitationYearPlayerId = async (year: string,
+    playerId: string, options?: RequestInit): Promise<deleteMastersInvitationYearPlayerIdResponse> => {
+  
+  return customFetch<deleteMastersInvitationYearPlayerIdResponse>(getDeleteMastersInvitationYearPlayerIdUrl(year,playerId),
+  {      
+    ...options,
+    method: 'DELETE'
+    
+    
+  }
+);}
+  
+
+
+
+export const getDeleteMastersInvitationYearPlayerIdMutationOptions = <TError = DeleteMastersInvitationYearPlayerId403 | DeleteMastersInvitationYearPlayerId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMastersInvitationYearPlayerId>>, TError,{year: string;playerId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMastersInvitationYearPlayerId>>, TError,{year: string;playerId: string}, TContext> => {
+
+const mutationKey = ['deleteMastersInvitationYearPlayerId'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMastersInvitationYearPlayerId>>, {year: string;playerId: string}> = (props) => {
+          const {year,playerId} = props ?? {};
+
+          return  deleteMastersInvitationYearPlayerId(year,playerId,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMastersInvitationYearPlayerIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMastersInvitationYearPlayerId>>>
+    
+    export type DeleteMastersInvitationYearPlayerIdMutationError = DeleteMastersInvitationYearPlayerId403 | DeleteMastersInvitationYearPlayerId404
+
+    export const useDeleteMastersInvitationYearPlayerId = <TError = DeleteMastersInvitationYearPlayerId403 | DeleteMastersInvitationYearPlayerId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMastersInvitationYearPlayerId>>, TError,{year: string;playerId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMastersInvitationYearPlayerId>>,
+        TError,
+        {year: string;playerId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteMastersInvitationYearPlayerIdMutationOptions(options), queryClient);
     }
     export type postCreateTeamResponse201 = {
   data: PostCreateTeam201

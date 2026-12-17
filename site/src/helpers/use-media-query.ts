@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
-export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false)
+/** Whether `query` matches; `undefined` until it's known (on the server and the first client render). */
+export function useMediaQueryOrUnknown(query: string): boolean | undefined {
+  const [matches, setMatches] = useState<boolean | undefined>(undefined)
 
   useEffect(() => {
     const mql = window.matchMedia(query)
@@ -12,4 +13,8 @@ export function useMediaQuery(query: string): boolean {
   }, [query])
 
   return matches
+}
+
+export function useMediaQuery(query: string): boolean {
+  return useMediaQueryOrUnknown(query) ?? false
 }

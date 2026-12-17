@@ -1070,6 +1070,219 @@ export type PostUpload413 = {
   error: string;
 };
 
+export type GetBuriedYears200ItemGenerationState = typeof GetBuriedYears200ItemGenerationState[keyof typeof GetBuriedYears200ItemGenerationState];
+
+
+export const GetBuriedYears200ItemGenerationState = {
+  idle: 'idle',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+export type GetBuriedYears200ItemGenerationResult = {
+  players: number;
+  cards: number;
+  removed: number;
+};
+
+export type GetBuriedYears200ItemGeneration = {
+  state: GetBuriedYears200ItemGenerationState;
+  startedAt?: string;
+  finishedAt?: string;
+  error?: string;
+  result?: GetBuriedYears200ItemGenerationResult;
+};
+
+export type GetBuriedYears200Item = {
+  year: number;
+  cutoff_date: string;
+  /** @nullable */
+  card_back_image_key: string | null;
+  /** @nullable */
+  published_at: string | null;
+  has_generator: boolean;
+  player_count: number;
+  dm_sent_count: number;
+  dm_pending_count: number;
+  /** @nullable */
+  last_generated_at: string | null;
+  generation: GetBuriedYears200ItemGeneration;
+};
+
+export type GetBuriedYears403 = {
+  error: string;
+};
+
+export type PutBuriedYearsYearBody = {
+  /** @nullable */
+  card_back_image_key?: string | null;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  cutoff_date?: string;
+  published?: boolean;
+};
+
+export type PutBuriedYearsYear200 = {
+  message: string;
+};
+
+export type PutBuriedYearsYear403 = {
+  error: string;
+};
+
+export type PutBuriedYearsYear404 = {
+  error: string;
+};
+
+export type PostBuriedYearsYearGenerate202State = typeof PostBuriedYearsYearGenerate202State[keyof typeof PostBuriedYearsYearGenerate202State];
+
+
+export const PostBuriedYearsYearGenerate202State = {
+  idle: 'idle',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+export type PostBuriedYearsYearGenerate202Result = {
+  players: number;
+  cards: number;
+  removed: number;
+};
+
+export type PostBuriedYearsYearGenerate202 = {
+  state: PostBuriedYearsYearGenerate202State;
+  startedAt?: string;
+  finishedAt?: string;
+  error?: string;
+  result?: PostBuriedYearsYearGenerate202Result;
+};
+
+export type PostBuriedYearsYearGenerate403 = {
+  error: string;
+};
+
+export type PostBuriedYearsYearGenerate404 = {
+  error: string;
+};
+
+export type PostBuriedYearsYearGenerate409 = {
+  error: string;
+};
+
+export type PostBuriedYearsYearDmTestBody = {
+  /** @pattern ^\d+$ */
+  discordUserId?: string;
+};
+
+export type PostBuriedYearsYearDmTest200 = {
+  /** @nullable */
+  playerId: number | null;
+};
+
+export type PostBuriedYearsYearDmTest403 = {
+  error: string;
+};
+
+export type PostBuriedYearsYearDmAll200 = {
+  sent: number;
+  failed: number;
+  skipped: number;
+};
+
+export type PostBuriedYearsYearDmAll400 = {
+  error: string;
+};
+
+export type PostBuriedYearsYearDmAll403 = {
+  error: string;
+};
+
+export type PostBuriedYearsYearDmAll404 = {
+  error: string;
+};
+
+export type GetPaintingChallengeYear200Item = {
+  player_id: number;
+  player_name: string;
+  pledge_ss: number;
+  painted_ss: number;
+  updated_at: string;
+};
+
+export type GetPaintingChallengeYear403 = {
+  error: string;
+};
+
+export type PutPaintingChallengeYearPlayerIdBody = {
+  pledge_ss: number;
+  /** @minimum 0 */
+  painted_ss: number;
+};
+
+export type PutPaintingChallengeYearPlayerId200 = {
+  message: string;
+};
+
+export type PutPaintingChallengeYearPlayerId403 = {
+  error: string;
+};
+
+export type PutPaintingChallengeYearPlayerId404 = {
+  error: string;
+};
+
+export type DeletePaintingChallengeYearPlayerId200 = {
+  message: string;
+};
+
+export type DeletePaintingChallengeYearPlayerId403 = {
+  error: string;
+};
+
+export type DeletePaintingChallengeYearPlayerId404 = {
+  error: string;
+};
+
+export type GetMastersInvitationYear200Item = {
+  player_id: number;
+  player_name: string;
+  accepted: boolean;
+  updated_at: string;
+};
+
+export type GetMastersInvitationYear403 = {
+  error: string;
+};
+
+export type PutMastersInvitationYearPlayerIdBody = {
+  accepted: boolean;
+};
+
+export type PutMastersInvitationYearPlayerId200 = {
+  message: string;
+};
+
+export type PutMastersInvitationYearPlayerId403 = {
+  error: string;
+};
+
+export type PutMastersInvitationYearPlayerId404 = {
+  error: string;
+};
+
+export type DeleteMastersInvitationYearPlayerId200 = {
+  message: string;
+};
+
+export type DeleteMastersInvitationYearPlayerId403 = {
+  error: string;
+};
+
+export type DeleteMastersInvitationYearPlayerId404 = {
+  error: string;
+};
+
 export type PostCreateTeamBody = {
   name: string;
   description?: string;
