@@ -130,6 +130,10 @@ function Eyebrow({ children }: { children: ReactNode }) {
   );
 }
 
+/** "Resurrectionists" is too long a word for a headline; the rest fit. */
+const headlineFactionName = (faction: { code: string; name: string }) =>
+  faction.code === "RESSERS" ? "Ressers" : faction.name;
+
 const Big = ({
   children,
   size = "text-[24cqw]",
@@ -381,7 +385,7 @@ function CardPicture({
       return (
         <Face bg={bg}>
           <Eyebrow>Your main faction</Eyebrow>
-          <Big size="text-[14cqw]">{card.faction.name}</Big>
+          <Big size="text-[14cqw]">{headlineFactionName(card.faction)}</Big>
           <Line>
             You played them{" "}
             {card.events === 1
