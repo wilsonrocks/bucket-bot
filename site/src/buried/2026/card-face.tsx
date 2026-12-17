@@ -344,10 +344,14 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
           <Eyebrow color={fg}>Your main faction</Eyebrow>
           <Big size="text-[14cqw]">{card.faction.name}</Big>
           <Line>
-            {plural(card.events, "event")} — {Math.round(card.share * 100)}% of
-            your year.
+            You played them{" "}
+            {card.events === 1
+              ? "once"
+              : card.events === 2
+                ? "twice"
+                : `${card.events} times`}
+            , that's {Math.round(card.share * 100)}% of all your events.
           </Line>
-          <Line small>{card.faction.name} called. You answered.</Line>
         </Face>
       );
     }
@@ -403,7 +407,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
     case "VENUES":
       return (
         <Face>
-          <Eyebrow>Have models, will travel</Eyebrow>
+          <Eyebrow>Onward</Eyebrow>
           <Big>{card.venues.length}</Big>
           <Line>
             {card.venues.length === 1 ? "venue" : "venues"} across{" "}
@@ -417,8 +421,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
           {card.areaSqMiles !== undefined && (
             <Line small data-late>
               If you were scoring Runic Binding, the area is{" "}
-              {card.areaSqMiles.toLocaleString("en-GB")} square miles of
-              Malifaux.
+              {card.areaSqMiles.toLocaleString("en-GB")} sq. miles.
             </Line>
           )}
         </Face>
@@ -451,7 +454,7 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
     case "EVENTS_WON":
       return (
         <Face bg={backgroundOf(card)}>
-          <Eyebrow color={GOLD}>Undefeated? Close enough.</Eyebrow>
+          <Eyebrow color={GOLD}>Going for Gold</Eyebrow>
           <Big>{card.events.length}</Big>
           <Line>{card.events.length === 1 ? "event won." : "events won."}</Line>
           <EventList events={card.events} />
@@ -477,21 +480,24 @@ function CardPicture({ card, year }: { card: Card; year: number }) {
       return (
         <Face bg={bg} fg={fg}>
           <Eyebrow color={fg}>Your team</Eyebrow>
-          {team.teamImageKey ? (
-            <img
-              src={`${ASSETS_URL}/${team.teamImageKey}-w400.webp`}
-              alt={`${team.name} logo`}
-              className="mb-[3cqw] max-h-[36cqw] max-w-[60cqw] self-start object-contain"
-            />
-          ) : (
-            <p
-              className="mb-[3cqw] self-start rounded-[2cqw] border-[0.6cqw] border-dashed px-[3cqw] py-[2cqw] text-[5.5cqw] font-bold"
-              style={{ borderColor: fg }}
-            >
-              Your team needs a logo!
-            </p>
-          )}
-          <Big size="text-[12cqw]">{team.name}</Big>
+          {/* Logo and name are one stat, so they fade in together. */}
+          <div data-stat>
+            {team.teamImageKey ? (
+              <img
+                src={`${ASSETS_URL}/${team.teamImageKey}-w400.webp`}
+                alt={`${team.name} logo`}
+                className="mb-[3cqw] max-h-[36cqw] max-w-[60cqw] self-start object-contain"
+              />
+            ) : (
+              <p
+                className="mb-[3cqw] self-start rounded-[2cqw] border-[0.6cqw] border-dashed px-[3cqw] py-[2cqw] text-[5.5cqw] font-bold"
+                style={{ borderColor: fg }}
+              >
+                Your team needs a logo!
+              </p>
+            )}
+            <Big size="text-[12cqw]">{team.name}</Big>
+          </div>
           {card.rank !== undefined && (
             <Line>
               Ranked #{card.rank}
