@@ -8,7 +8,7 @@ import {
   usePutBuriedYearsYear as usePutBuriedYearsYearGenerated,
   usePostBuriedYearsYearGenerate as usePostBuriedYearsYearGenerateGenerated,
   usePostBuriedYearsYearDmTest as usePostBuriedYearsYearDmTestGenerated,
-  usePostBuriedYearsYearDmAll as usePostBuriedYearsYearDmAllGenerated,
+  usePostBuriedYearsYearDmDrip as usePostBuriedYearsYearDmDripGenerated,
   getGetPaintingChallengeYearQueryKey,
   useGetPaintingChallengeYear as useGetPaintingChallengeYearGenerated,
   usePutPaintingChallengeYearPlayerId as usePutPaintingChallengeYearPlayerIdGenerated,
@@ -1121,7 +1121,9 @@ export const useGetBuriedYears = () =>
       refetchInterval: (query) => {
         const res = query.state.data
         const years = res && res.status === 200 ? res.data : []
-        return years.some((y) => y.generation.state === 'running') ? 3000 : false
+        if (years.some((y) => y.generation.state === 'running')) return 3000
+        // Keep DM drip counts and next send time fresh while one runs.
+        return years.some((y) => y.dm_interval_minutes !== null) ? 30_000 : false
       },
     },
   })
@@ -1145,8 +1147,8 @@ export const usePostBuriedYearsYearGenerate = () =>
 export const usePostBuriedYearsYearDmTest = () =>
   usePostBuriedYearsYearDmTestGenerated()
 
-export const usePostBuriedYearsYearDmAll = () =>
-  usePostBuriedYearsYearDmAllGenerated({
+export const usePostBuriedYearsYearDmDrip = () =>
+  usePostBuriedYearsYearDmDripGenerated({
     mutation: { onSuccess: useInvalidateBuriedYears() },
   })
 
