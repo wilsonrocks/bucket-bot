@@ -163,6 +163,42 @@ describe("generateBuried", () => {
     expect(keys).toEqual(["INTRO", "ORGANISED", "SUMMARY"]);
   });
 
+  test("painters with SS painted get a deck even with no events; zero-SS entrants don't", async () => {
+    const PAINTER = 10901;
+    const NO_SHOW = 10902;
+    await dbClient
+      .insertInto("player")
+      .values([
+        { id: PAINTER, name: "Painter Only" },
+        { id: NO_SHOW, name: "Pledged Only" },
+      ])
+      .execute();
+    await dbClient
+      .insertInto("painting_challenge")
+      .values([
+        { year: YEAR, player_id: PAINTER, pledge_ss: 6, painted_ss: 120 },
+        { year: YEAR, player_id: NO_SHOW, pledge_ss: 21, painted_ss: 0 },
+        // Alice played too: her deck is unchanged apart from the card.
+        { year: YEAR, player_id: ALICE, pledge_ss: 21, painted_ss: 693 },
+      ])
+      .execute();
+
+    const result = await generateBuried(dbClient, YEAR, { window });
+    expect(result.players).toBe(6);
+
+    const painterCards = (await deckOf(PAINTER)).cards as { key: string }[];
+    expect(painterCards.map((c) => c.key)).toEqual(["PAINTING_CHALLENGE"]);
+    for (const card of painterCards) expect(cardSchema.safeParse(card).success).toBe(true);
+
+    const noShow = await dbClient.selectFrom("buried_player").where("player_id", "=", NO_SHOW).selectAll().execute();
+    expect(noShow).toEqual([]);
+
+    const aliceKeys = ((await deckOf(ALICE)).cards as { key: string }[]).map((c) => c.key);
+    expect(aliceKeys[0]).toBe("INTRO");
+    expect(aliceKeys).toContain("PAINTING_CHALLENGE");
+    expect(aliceKeys.at(-1)).toBe("SUMMARY");
+  });
+
   test("throws for a year with no generator", async () => {
     await expect(generateBuried(dbClient, 1999, { window })).rejects.toThrow("No Buried generator");
   });

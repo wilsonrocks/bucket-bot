@@ -272,6 +272,7 @@ describe("buildCards", () => {
   test("a painting challenge entry gets a card before the painting awards", () => {
     const cards = buildCards({
       ...emptyInputs,
+      results: [result()],
       paintings: [{ playerId: 1, eventId: 1, eventName: "E", category: "Best Painted", position: 1, model: null, imageKey: null }],
       paintingChallenge: { entry: { playerId: 1, pledgeSs: 11, paintedSs: 324 }, months: 11 },
     });
@@ -283,6 +284,41 @@ describe("buildCards", () => {
     });
     expect(keys(cards).indexOf("PAINTING_CHALLENGE")).toBe(keys(cards).indexOf("PAINTING_AWARD") - 1);
     expect(find(cards, "SUMMARY")!.paintedSs).toBe(324);
+  });
+
+  test("painting challenge only: just the challenge card, no intro or summary", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      paintingChallenge: { entry: { playerId: 1, pledgeSs: 6, paintedSs: 120 }, months: 11 },
+    });
+    expect(keys(cards)).toEqual(["PAINTING_CHALLENGE"]);
+  });
+
+  test("painting challenge only, with achievements: that card too, still no intro or summary", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      paintingChallenge: { entry: { playerId: 1, pledgeSs: 6, paintedSs: 120 }, months: 11 },
+      achievements: [{ playerId: 1, id: "PAINTER", name: "Painter", imageKey: null }],
+    });
+    expect(keys(cards)).toEqual(["PAINTING_CHALLENGE", "ACHIEVEMENTS"]);
+  });
+
+  test("painting challenge and painting awards but no games: no intro or summary", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      paintings: [{ playerId: 1, eventId: 1, eventName: "E", category: "Best Painted", position: 1, model: null, imageKey: null }],
+      paintingChallenge: { entry: { playerId: 1, pledgeSs: 6, paintedSs: 120 }, months: 11 },
+    });
+    expect(keys(cards)).toEqual(["PAINTING_CHALLENGE", "PAINTING_AWARD"]);
+  });
+
+  test("an organiser in the painting challenge keeps intro and summary", () => {
+    const cards = buildCards({
+      ...emptyInputs,
+      paintingChallenge: { entry: { playerId: 1, pledgeSs: 6, paintedSs: 120 }, months: 11 },
+      organised: [{ playerId: 1, eventId: 1, eventName: "My Event", date: "2026-02-01", players: 12 }],
+    });
+    expect(keys(cards)).toEqual(["INTRO", "PAINTING_CHALLENGE", "ORGANISED", "SUMMARY"]);
   });
 
   test("no painting challenge card without an entry", () => {

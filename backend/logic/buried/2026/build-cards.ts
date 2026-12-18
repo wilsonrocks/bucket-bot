@@ -88,13 +88,19 @@ export function buildCards(input: PlayerInputs): Card[] {
   const podiums = results.filter((r) => r.place !== null && r.place <= 3);
   const top = factions[0];
 
-  cards.push({
-    key: "INTRO",
-    playerName: player.name,
-    eventsPlayed,
-    gamesPlayed,
-    percentile: input.percentile,
-  });
+  // In the year only through the painting challenge: no intro or summary,
+  // as both are about games and events ("0 games across 0 events").
+  const paintingOnly = !!input.paintingChallenge && results.length === 0 && organised.length === 0;
+
+  if (!paintingOnly) {
+    cards.push({
+      key: "INTRO",
+      playerName: player.name,
+      eventsPlayed,
+      gamesPlayed,
+      percentile: input.percentile,
+    });
+  }
 
   if (top) {
     cards.push({
@@ -243,6 +249,8 @@ export function buildCards(input: PlayerInputs): Card[] {
       })),
     });
   }
+
+  if (paintingOnly) return cards;
 
   cards.push({
     key: "SUMMARY",

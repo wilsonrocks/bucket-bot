@@ -259,9 +259,11 @@ export async function fetchYearData(db: Kysely<DB>, window: BuriedWindow): Promi
     .select(["player_id as playerId", "accepted"])
     .execute();
 
+  // A deck for everyone who played, organised, or painted in the challenge.
   const playerIds = new Set<number>([
     ...results.map((r) => r.playerId!),
     ...organised.map((o) => o.playerId),
+    ...paintingChallenge.filter((e) => e.paintedSs > 0).map((e) => e.playerId),
   ]);
   const players =
     playerIds.size === 0
