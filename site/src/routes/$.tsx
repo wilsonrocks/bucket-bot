@@ -1,5 +1,6 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import { fetchCmsPage } from '#/queries'
+import { isPossibleCmsUrl } from '#/helpers/cms-url'
 import { SITE_NAME, seo } from '#/helpers/seo'
 
 // CMS pages. A splat route ranks below every other route, so a CMS page can
@@ -10,6 +11,9 @@ export const Route = createFileRoute('/$')({
     // Page URLs are lowercase, so /How-It-Works (or /Teams) goes to the real
     // URL. Permanent is safe here: the lowercase form is always canonical.
     const lower = path.toLowerCase()
+    // Before the redirect and DB lookups: scanner junk like /admin/config.php
+    // can't be a page, so it 404s without a query (or a redirect to follow).
+    if (!isPossibleCmsUrl(lower)) throw notFound()
     if (lower !== path) throw redirect({ href: lower + location.searchStr, statusCode: 301 })
 
     const result = await fetchCmsPage({ data: { path } })
