@@ -1,9 +1,15 @@
 import {
   useDeletePaintingChallenge,
+  useGetAllDiscordUsers,
   useGetPaintingChallenge,
   useGetPlayers,
   usePutPaintingChallenge,
+  usePutPaintingChallengeForDiscordUser,
 } from '@/api/hooks'
+import {
+  challengeOptions,
+  parseChallengePick,
+} from '@/helpers/painting-challenge-options'
 import type { GetPaintingChallengeYear200Item } from '@/api/hooks'
 import { RequireRankingReporter } from '@/components/RequireRankingReporter'
 import {
@@ -146,38 +152,47 @@ function EntryRow({ year, entry }: { year: string; entry: GetPaintingChallengeYe
 
 function AddRow({ year, entries }: { year: string; entries: GetPaintingChallengeYear200Item[] }) {
   const { data: players } = useGetPlayers()
+  const { data: discordUsers } = useGetAllDiscordUsers()
   const save = usePutPaintingChallenge()
+  const saveForDiscord = usePutPaintingChallengeForDiscordUser()
   const [playerId, setPlayerId] = useState<string | null>(null)
   const [pledge, setPledge] = useState<string | null>(null)
   const [painted, setPainted] = useState<number>(0)
 
-  const options = useMemo(() => {
-    const entered = new Set(entries.map((e) => e.player_id))
-    return (players ?? [])
-      .filter((p) => !entered.has(p.id))
-      .map((p) => ({ value: String(p.id), label: p.short_name ? `${p.name} (${p.short_name})` : p.name }))
-      .sort((a, b) => a.label.localeCompare(b.label))
-  }, [players, entries])
+  const options = useMemo(
+    () =>
+      challengeOptions(
+        players ?? [],
+        discordUsers ?? [],
+        new Set(entries.map((e) => e.player_id)),
+      ),
+    [players, discordUsers, entries],
+  )
 
   const add = () => {
     if (!playerId || !pledge) return
-    save.mutate(
-      { year, playerId, data: { pledge_ss: Number(pledge), painted_ss: painted } },
-      {
-        onSuccess: () => {
-          setPlayerId(null)
-          setPledge(null)
-          setPainted(0)
-        },
-      },
-    )
+    const data = { pledge_ss: Number(pledge), painted_ss: painted }
+    const onSuccess = () => {
+      setPlayerId(null)
+      setPledge(null)
+      setPainted(0)
+    }
+    const pick = parseChallengePick(playerId)
+    if (pick.kind === 'discord') {
+      saveForDiscord.mutate(
+        { year, discordUserId: pick.discordUserId, data },
+        { onSuccess },
+      )
+    } else {
+      save.mutate({ year, playerId: pick.playerId, data }, { onSuccess })
+    }
   }
 
   return (
     <Table.Tr>
       <Table.Td>
         <Select
-          placeholder="Add a player..."
+          placeholder="Add a player or Discord member..."
           data={options}
           value={playerId}
           onChange={setPlayerId}
@@ -194,7 +209,7 @@ function AddRow({ year, entries }: { year: string; entries: GetPaintingChallenge
         <NumberInput value={painted} onChange={(v) => setPainted(Number(v) || 0)} min={0} allowDecimal={false} w={120} />
       </Table.Td>
       <Table.Td>
-        <Button size="xs" disabled={!playerId || !pledge} loading={save.isPending} onClick={add}>
+        <Button size="xs" disabled={!playerId || !pledge} loading={save.isPending || saveForDiscord.isPending} onClick={add}>
           Add
         </Button>
       </Table.Td>

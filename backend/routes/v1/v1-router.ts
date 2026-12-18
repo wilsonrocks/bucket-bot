@@ -197,6 +197,8 @@ import {
   getPaintingChallengeHandler,
   getPaintingChallengeRoute,
   upsertPaintingChallengeHandler,
+  upsertPaintingChallengeForDiscordUserHandler,
+  upsertPaintingChallengeForDiscordUserRoute,
   upsertPaintingChallengeRoute,
 } from "./v1-routes/painting-challenge";
 import {
@@ -443,6 +445,7 @@ v1Router.openapi(buriedTestDmRoute, buriedTestDmHandler);
 v1Router.openapi(buriedDmAllRoute, buriedDmAllHandler);
 v1Router.openapi(getPaintingChallengeRoute, getPaintingChallengeHandler);
 v1Router.openapi(upsertPaintingChallengeRoute, upsertPaintingChallengeHandler);
+v1Router.openapi(upsertPaintingChallengeForDiscordUserRoute, upsertPaintingChallengeForDiscordUserHandler);
 v1Router.openapi(deletePaintingChallengeRoute, deletePaintingChallengeHandler);
 v1Router.openapi(getMastersInvitationsRoute, getMastersInvitationsHandler);
 v1Router.openapi(upsertMastersInvitationRoute, upsertMastersInvitationHandler);

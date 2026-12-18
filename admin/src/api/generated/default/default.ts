@@ -261,6 +261,10 @@ import type {
   PutMastersInvitationYearPlayerId403,
   PutMastersInvitationYearPlayerId404,
   PutMastersInvitationYearPlayerIdBody,
+  PutPaintingChallengeYearDiscordUserDiscordUserId200,
+  PutPaintingChallengeYearDiscordUserDiscordUserId403,
+  PutPaintingChallengeYearDiscordUserDiscordUserId404,
+  PutPaintingChallengeYearDiscordUserDiscordUserIdBody,
   PutPaintingChallengeYearPlayerId200,
   PutPaintingChallengeYearPlayerId403,
   PutPaintingChallengeYearPlayerId404,
@@ -7182,6 +7186,97 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getDeletePaintingChallengeYearPlayerIdMutationOptions(options), queryClient);
+    }
+    export type putPaintingChallengeYearDiscordUserDiscordUserIdResponse200 = {
+  data: PutPaintingChallengeYearDiscordUserDiscordUserId200
+  status: 200
+}
+
+export type putPaintingChallengeYearDiscordUserDiscordUserIdResponse403 = {
+  data: PutPaintingChallengeYearDiscordUserDiscordUserId403
+  status: 403
+}
+
+export type putPaintingChallengeYearDiscordUserDiscordUserIdResponse404 = {
+  data: PutPaintingChallengeYearDiscordUserDiscordUserId404
+  status: 404
+}
+
+export type putPaintingChallengeYearDiscordUserDiscordUserIdResponseSuccess = (putPaintingChallengeYearDiscordUserDiscordUserIdResponse200) & {
+  headers: Headers;
+};
+export type putPaintingChallengeYearDiscordUserDiscordUserIdResponseError = (putPaintingChallengeYearDiscordUserDiscordUserIdResponse403 | putPaintingChallengeYearDiscordUserDiscordUserIdResponse404) & {
+  headers: Headers;
+};
+
+export type putPaintingChallengeYearDiscordUserDiscordUserIdResponse = (putPaintingChallengeYearDiscordUserDiscordUserIdResponseSuccess | putPaintingChallengeYearDiscordUserDiscordUserIdResponseError)
+
+export const getPutPaintingChallengeYearDiscordUserDiscordUserIdUrl = (year: string,
+    discordUserId: string,) => {
+
+
+  
+
+  return `/v1/painting-challenge/${year}/discord-user/${discordUserId}`
+}
+
+export const putPaintingChallengeYearDiscordUserDiscordUserId = async (year: string,
+    discordUserId: string,
+    putPaintingChallengeYearDiscordUserDiscordUserIdBody: PutPaintingChallengeYearDiscordUserDiscordUserIdBody, options?: RequestInit): Promise<putPaintingChallengeYearDiscordUserDiscordUserIdResponse> => {
+  
+  return customFetch<putPaintingChallengeYearDiscordUserDiscordUserIdResponse>(getPutPaintingChallengeYearDiscordUserDiscordUserIdUrl(year,discordUserId),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      putPaintingChallengeYearDiscordUserDiscordUserIdBody,)
+  }
+);}
+  
+
+
+
+export const getPutPaintingChallengeYearDiscordUserDiscordUserIdMutationOptions = <TError = PutPaintingChallengeYearDiscordUserDiscordUserId403 | PutPaintingChallengeYearDiscordUserDiscordUserId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putPaintingChallengeYearDiscordUserDiscordUserId>>, TError,{year: string;discordUserId: string;data: PutPaintingChallengeYearDiscordUserDiscordUserIdBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putPaintingChallengeYearDiscordUserDiscordUserId>>, TError,{year: string;discordUserId: string;data: PutPaintingChallengeYearDiscordUserDiscordUserIdBody}, TContext> => {
+
+const mutationKey = ['putPaintingChallengeYearDiscordUserDiscordUserId'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putPaintingChallengeYearDiscordUserDiscordUserId>>, {year: string;discordUserId: string;data: PutPaintingChallengeYearDiscordUserDiscordUserIdBody}> = (props) => {
+          const {year,discordUserId,data} = props ?? {};
+
+          return  putPaintingChallengeYearDiscordUserDiscordUserId(year,discordUserId,data,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutPaintingChallengeYearDiscordUserDiscordUserIdMutationResult = NonNullable<Awaited<ReturnType<typeof putPaintingChallengeYearDiscordUserDiscordUserId>>>
+    export type PutPaintingChallengeYearDiscordUserDiscordUserIdMutationBody = PutPaintingChallengeYearDiscordUserDiscordUserIdBody
+    export type PutPaintingChallengeYearDiscordUserDiscordUserIdMutationError = PutPaintingChallengeYearDiscordUserDiscordUserId403 | PutPaintingChallengeYearDiscordUserDiscordUserId404
+
+    export const usePutPaintingChallengeYearDiscordUserDiscordUserId = <TError = PutPaintingChallengeYearDiscordUserDiscordUserId403 | PutPaintingChallengeYearDiscordUserDiscordUserId404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putPaintingChallengeYearDiscordUserDiscordUserId>>, TError,{year: string;discordUserId: string;data: PutPaintingChallengeYearDiscordUserDiscordUserIdBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putPaintingChallengeYearDiscordUserDiscordUserId>>,
+        TError,
+        {year: string;discordUserId: string;data: PutPaintingChallengeYearDiscordUserDiscordUserIdBody},
+        TContext
+      > => {
+      return useMutation(getPutPaintingChallengeYearDiscordUserDiscordUserIdMutationOptions(options), queryClient);
     }
     export type getMastersInvitationYearResponse200 = {
   data: GetMastersInvitationYear200Item[]

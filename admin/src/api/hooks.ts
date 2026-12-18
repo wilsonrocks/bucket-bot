@@ -13,6 +13,8 @@ import {
   useGetPaintingChallengeYear as useGetPaintingChallengeYearGenerated,
   usePutPaintingChallengeYearPlayerId as usePutPaintingChallengeYearPlayerIdGenerated,
   useDeletePaintingChallengeYearPlayerId as useDeletePaintingChallengeYearPlayerIdGenerated,
+  usePutPaintingChallengeYearDiscordUserDiscordUserId as usePutPaintingChallengeYearDiscordUserDiscordUserIdGenerated,
+  getGetAllDiscordUsersQueryKey,
   getGetMastersInvitationYearQueryKey,
   useGetMastersInvitationYear as useGetMastersInvitationYearGenerated,
   usePutMastersInvitationYearPlayerId as usePutMastersInvitationYearPlayerIdGenerated,
@@ -1168,6 +1170,21 @@ export const usePutPaintingChallenge = () =>
   usePutPaintingChallengeYearPlayerIdGenerated({
     mutation: { onSuccess: useInvalidatePaintingChallenge() },
   })
+
+/** Enters a Discord member with no player record, creating their player. */
+export const usePutPaintingChallengeForDiscordUser = () => {
+  const queryClient = useQueryClient()
+  return usePutPaintingChallengeYearDiscordUserDiscordUserIdGenerated({
+    mutation: {
+      onSuccess: (_, { year }) =>
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey: getGetPaintingChallengeYearQueryKey(year) }),
+          queryClient.invalidateQueries({ queryKey: getGetPlayersQueryKey() }),
+          queryClient.invalidateQueries({ queryKey: getGetAllDiscordUsersQueryKey() }),
+        ]),
+    },
+  })
+}
 
 export const useDeletePaintingChallenge = () =>
   useDeletePaintingChallengeYearPlayerIdGenerated({

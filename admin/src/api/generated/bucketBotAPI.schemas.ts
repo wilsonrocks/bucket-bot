@@ -1244,6 +1244,24 @@ export type DeletePaintingChallengeYearPlayerId404 = {
   error: string;
 };
 
+export type PutPaintingChallengeYearDiscordUserDiscordUserIdBody = {
+  pledge_ss: number;
+  /** @minimum 0 */
+  painted_ss: number;
+};
+
+export type PutPaintingChallengeYearDiscordUserDiscordUserId200 = {
+  player_id: number;
+};
+
+export type PutPaintingChallengeYearDiscordUserDiscordUserId403 = {
+  error: string;
+};
+
+export type PutPaintingChallengeYearDiscordUserDiscordUserId404 = {
+  error: string;
+};
+
 export type GetMastersInvitationYear200Item = {
   player_id: number;
   player_name: string;
