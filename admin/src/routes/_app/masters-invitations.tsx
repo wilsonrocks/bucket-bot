@@ -53,7 +53,7 @@ function RouteComponent() {
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Player ({invitations.length} invited)</Table.Th>
-              <Table.Th>Accepted</Table.Th>
+              <Table.Th>Accepted ({invitations.filter((i) => i.accepted).length})</Table.Th>
               <Table.Th />
             </Table.Tr>
           </Table.Thead>
