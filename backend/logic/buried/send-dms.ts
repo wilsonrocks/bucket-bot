@@ -1,8 +1,10 @@
 import { EmbedBuilder, type MessageCreateOptions } from "discord.js";
-import type { Kysely } from "kysely";
+import { addMinutes } from "date-fns";
+import { sql, type Kysely } from "kysely";
 import type { DB } from "kysely-codegen";
 import { getDiscordClient } from "../discord-client";
 import { getSiteUrl } from "../site-url";
+import { isSociableUkHours } from "./sociable-hours";
 
 export const buriedUrl = (playerId: number, year: number) =>
   `${getSiteUrl()}/player/${playerId}/buried/${year}`;
@@ -49,59 +51,160 @@ async function cardBackImageKey(
   return row?.card_back_image_key ?? null;
 }
 
-export interface DmResult {
-  sent: number;
-  failed: number;
-  /** Players with a deck but no linked Discord account. */
-  skipped: number;
-}
-
 /**
- * DMs every player with a deck their link, once: players already DMed
- * (dm_sent_at set) are left alone, so a failed run can just be re-run. Never
- * throws for a single user — DMs closed is logged and counted.
+ * DMs one random player who hasn't been DMed (or failed) yet. The player is
+ * claimed (dm_sent_at set) before sending, so overlapping calls can never DM
+ * the same person twice. A player Discord won't deliver to (DMs closed,
+ * unknown user) is marked dm_failed_at and the next one is tried, so it
+ * doesn't use up the slot. Any other error releases the claim and throws, so
+ * the tick retries next minute rather than failing everyone during an outage.
  */
-export async function sendBuriedDms(
+export async function sendNextBuriedDm(
   db: Kysely<DB>,
   year: number,
-): Promise<DmResult> {
-  const rows = await db
+  now: Date = new Date(),
+): Promise<"sent" | "none-left"> {
+  // Outside the per-player try: if Discord itself is down this throws, and
+  // nobody gets marked failed.
+  const discordClient = await getDiscordClient();
+  const imageKey = await cardBackImageKey(db, year);
+  for (;;) {
+    const claimed = await db
+      .updateTable("buried_player")
+      .set({ dm_sent_at: now })
+      .where("year", "=", year)
+      .where("player_id", "=", (eb) =>
+        eb
+          .selectFrom("buried_player as bp")
+          .innerJoin("player", "player.id", "bp.player_id")
+          .where("bp.year", "=", year)
+          .where("bp.dm_sent_at", "is", null)
+          .where("bp.dm_failed_at", "is", null)
+          .where("player.discord_id", "is not", null)
+          .select("bp.player_id")
+          .orderBy(sql`random()`)
+          .limit(1),
+      )
+      .where("dm_sent_at", "is", null)
+      .where("dm_failed_at", "is", null)
+      .returning("player_id")
+      .executeTakeFirst();
+    if (!claimed) return "none-left";
+    const id = claimed.player_id;
+
+    try {
+      const player = await db
+        .selectFrom("player")
+        .where("id", "=", id)
+        .select("discord_id")
+        .executeTakeFirstOrThrow();
+      if (!player.discord_id) throw new PlayerUndeliverable("Discord account unlinked");
+      const user = await discordClient.users.fetch(player.discord_id);
+      await user.send(buriedDmMessage(id, year, imageKey));
+    } catch (err) {
+      const undeliverable = isUndeliverable(err);
+      console.error(
+        `Buried ${year} drip: failed to DM player ${id}${undeliverable ? "" : " (will retry)"}:`,
+        err,
+      );
+      // Undeliverable to this player (DMs closed, unknown user): mark and move
+      // on. Anything else (network, Discord outage): release the claim and
+      // let the tick retry next minute, so an outage can't fail everyone.
+      await db
+        .updateTable("buried_player")
+        .set({ dm_sent_at: null, ...(undeliverable ? { dm_failed_at: now } : {}) })
+        .where("player_id", "=", id)
+        .where("year", "=", year)
+        .execute();
+      if (!undeliverable) throw err;
+      continue;
+    }
+    console.log(`Buried ${year} drip: DMed player ${id}, ${await pendingCount(db, year)} left`);
+    return "sent";
+  }
+}
+
+class PlayerUndeliverable extends Error {}
+
+/**
+ * A Discord API 4xx (e.g. 50007 cannot send messages to this user, 10013
+ * unknown user) is about this player; 429s are retried by discord.js itself.
+ */
+function isUndeliverable(err: unknown): boolean {
+  if (err instanceof PlayerUndeliverable) return true;
+  const status = (err as { status?: unknown } | null)?.status;
+  return typeof status === "number" && status >= 400 && status < 500 && status !== 429;
+}
+
+async function pendingCount(db: Kysely<DB>, year: number): Promise<number> {
+  const row = await db
     .selectFrom("buried_player")
     .innerJoin("player", "player.id", "buried_player.player_id")
     .where("buried_player.year", "=", year)
     .where("buried_player.dm_sent_at", "is", null)
-    .select(["player.id", "player.discord_id"])
-    .orderBy("player.id")
-    .execute();
+    .where("buried_player.dm_failed_at", "is", null)
+    .where("player.discord_id", "is not", null)
+    .select((eb) => eb.fn.countAll<number>().as("n"))
+    .executeTakeFirstOrThrow();
+  return Number(row.n);
+}
 
-  const skipped = rows.filter((r) => !r.discord_id).length;
-  const targets = rows.filter(
-    (r): r is { id: number; discord_id: string } => !!r.discord_id,
-  );
-  if (targets.length === 0) return { sent: 0, failed: 0, skipped };
+/** Start of the minute: the cron fires on the minute, so the next slot lines up with a tick. */
+const startOfMinute = (date: Date) => {
+  const d = new Date(date);
+  d.setSeconds(0, 0);
+  return d;
+};
 
-  const imageKey = await cardBackImageKey(db, year);
-  const discordClient = await getDiscordClient();
-  let sent = 0;
-  let failed = 0;
-  for (const { id, discord_id } of targets) {
-    try {
-      const user = await discordClient.users.fetch(discord_id);
-      await user.send(buriedDmMessage(id, year, imageKey));
-    } catch (err) {
-      failed += 1;
-      console.error(`Failed to DM Buried ${year} to player ${id}:`, err);
-      continue;
-    }
-    await db
-      .updateTable("buried_player")
-      .set({ dm_sent_at: new Date() })
-      .where("player_id", "=", id)
-      .where("year", "=", year)
+let ticking = false;
+
+/**
+ * One minute's work for every running drip: for each published year whose
+ * dm_next_at has come, DM one player and push dm_next_at on by the interval;
+ * when nobody's left, end the drip. Only 08:00–22:00 UK. After downtime it
+ * sends one DM, not a backlog. Skips if the previous tick is still running.
+ */
+export async function runBuriedDripTick(
+  db: Kysely<DB>,
+  now: Date = new Date(),
+): Promise<void> {
+  if (ticking) return;
+  if (!isSociableUkHours(now)) return;
+  ticking = true;
+  try {
+    const due = await db
+      .selectFrom("buried_year")
+      .where("dm_interval_minutes", "is not", null)
+      .where("dm_next_at", "<=", now)
+      .where("published_at", "is not", null)
+      .select(["year", "dm_interval_minutes"])
+      .orderBy("year")
       .execute();
-    sent += 1;
+
+    for (const { year, dm_interval_minutes } of due) {
+      try {
+        const result = await sendNextBuriedDm(db, year, now);
+        if (result === "sent") {
+          await db
+            .updateTable("buried_year")
+            .set({ dm_next_at: addMinutes(startOfMinute(now), dm_interval_minutes!) })
+            .where("year", "=", year)
+            .execute();
+        } else {
+          console.log(`Buried ${year} drip: everyone DMed, stopping`);
+          await db
+            .updateTable("buried_year")
+            .set({ dm_interval_minutes: null, dm_next_at: null })
+            .where("year", "=", year)
+            .execute();
+        }
+      } catch (err) {
+        console.error(`Buried ${year} drip tick failed:`, err);
+      }
+    }
+  } finally {
+    ticking = false;
   }
-  return { sent, failed, skipped };
 }
 
 /** Sends a Discord user their own link (or a note that they have no deck), without marking anything sent. */

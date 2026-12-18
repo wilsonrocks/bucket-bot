@@ -180,8 +180,8 @@ import {
 } from "./v1-routes/team-memberships";
 import { uploadHandler, uploadRoute } from "./v1-routes/upload";
 import {
-  buriedDmAllHandler,
-  buriedDmAllRoute,
+  buriedDmDripHandler,
+  buriedDmDripRoute,
   buriedTestDmHandler,
   buriedTestDmRoute,
   generateBuriedHandler,
@@ -440,7 +440,7 @@ v1Router.openapi(getBuriedYearsRoute, getBuriedYearsHandler);
 v1Router.openapi(updateBuriedYearRoute, updateBuriedYearHandler);
 v1Router.openapi(generateBuriedRoute, generateBuriedHandler);
 v1Router.openapi(buriedTestDmRoute, buriedTestDmHandler);
-v1Router.openapi(buriedDmAllRoute, buriedDmAllHandler);
+v1Router.openapi(buriedDmDripRoute, buriedDmDripHandler);
 v1Router.openapi(getPaintingChallengeRoute, getPaintingChallengeHandler);
 v1Router.openapi(upsertPaintingChallengeRoute, upsertPaintingChallengeHandler);
 v1Router.openapi(deletePaintingChallengeRoute, deletePaintingChallengeHandler);

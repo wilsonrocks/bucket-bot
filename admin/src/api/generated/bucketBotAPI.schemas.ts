@@ -1105,6 +1105,11 @@ export type GetBuriedYears200Item = {
   player_count: number;
   dm_sent_count: number;
   dm_pending_count: number;
+  dm_failed_count: number;
+  /** @nullable */
+  dm_interval_minutes: number | null;
+  /** @nullable */
+  dm_next_at: string | null;
   /** @nullable */
   last_generated_at: string | null;
   generation: GetBuriedYears200ItemGeneration;
@@ -1184,21 +1189,32 @@ export type PostBuriedYearsYearDmTest403 = {
   error: string;
 };
 
-export type PostBuriedYearsYearDmAll200 = {
-  sent: number;
-  failed: number;
-  skipped: number;
+export type PostBuriedYearsYearDmDripBody = {
+  /**
+   * @minimum 1
+   * @maximum 1440
+   */
+  interval_minutes: number;
+} | {
+  stop: boolean;
 };
 
-export type PostBuriedYearsYearDmAll400 = {
+export type PostBuriedYearsYearDmDrip200 = {
+  /** @nullable */
+  dm_interval_minutes: number | null;
+  /** @nullable */
+  dm_next_at: string | null;
+};
+
+export type PostBuriedYearsYearDmDrip400 = {
   error: string;
 };
 
-export type PostBuriedYearsYearDmAll403 = {
+export type PostBuriedYearsYearDmDrip403 = {
   error: string;
 };
 
-export type PostBuriedYearsYearDmAll404 = {
+export type PostBuriedYearsYearDmDrip404 = {
   error: string;
 };
 

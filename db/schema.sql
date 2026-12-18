@@ -1,5 +1,5 @@
 
-\restrict 5jpFCyFSHGzJcVmvNqD2pNEBlQKVNLDeNW0qrdWMmgSbsjpfL966edNkJRYHuGM
+\restrict sLpOaaWBcEuBydd1OlElfw3UVTOlBchRQA0TjH4WKc0FioemaTQJWqkcNgbgfQY
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -47,6 +47,7 @@ CREATE TABLE public.buried_player (
     cards jsonb NOT NULL,
     generated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     dm_sent_at timestamp without time zone,
+    dm_failed_at timestamp without time zone,
     CONSTRAINT buried_player_cards_check CHECK ((jsonb_typeof(cards) = 'array'::text))
 );
 
@@ -55,7 +56,10 @@ CREATE TABLE public.buried_year (
     cutoff_date date NOT NULL,
     card_back_image_key text,
     published_at timestamp without time zone,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    dm_interval_minutes integer,
+    dm_next_at timestamp without time zone,
+    CONSTRAINT buried_year_dm_interval_minutes_check CHECK ((dm_interval_minutes >= 1))
 );
 
 CREATE TABLE public.discord_user (
@@ -865,5 +869,5 @@ ALTER TABLE ONLY public.upcoming_event
 ALTER TABLE ONLY public.venue
     ADD CONSTRAINT venue_region_id_fkey FOREIGN KEY (region_id) REFERENCES public.region(id);
 
-\unrestrict 5jpFCyFSHGzJcVmvNqD2pNEBlQKVNLDeNW0qrdWMmgSbsjpfL966edNkJRYHuGM
+\unrestrict sLpOaaWBcEuBydd1OlElfw3UVTOlBchRQA0TjH4WKc0FioemaTQJWqkcNgbgfQY
 

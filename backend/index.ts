@@ -4,6 +4,7 @@ import { dbClient } from "./db-client.js";
 import { startDiscordCommands } from "./logic/discord/subscription-commands.js";
 import {
   startAchievementsScheduler,
+  startBuriedDripScheduler,
   startCalendarScheduler,
   startScheduler,
 } from "./logic/pipeline/scheduler.js";
@@ -15,6 +16,7 @@ serve({ fetch: app.fetch, port: 9999 }, () => {
 if (process.env.ENABLE_SCHEDULER === "true") {
   startScheduler(dbClient);
   startCalendarScheduler(dbClient);
+  startBuriedDripScheduler(dbClient);
   // Off until achievements have names — the job posts them to Discord. Manual
   // sync/announce from the admin achievements page works either way.
   if (process.env.ENABLE_ACHIEVEMENTS_SCHEDULER === "true") {

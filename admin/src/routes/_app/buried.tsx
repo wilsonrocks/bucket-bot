@@ -2,7 +2,7 @@ import {
   uploadTeamImage,
   useGetAllDiscordUsers,
   useGetBuriedYears,
-  usePostBuriedYearsYearDmAll,
+  usePostBuriedYearsYearDmDrip,
   usePostBuriedYearsYearDmTest,
   usePostBuriedYearsYearGenerate,
   usePutBuriedYearsYear,
@@ -13,11 +13,18 @@ import { RequireRankingReporter } from '@/components/RequireRankingReporter'
 import { useAuth } from '@/hooks/useAuth'
 import { SITE_URL } from '@/helpers/site-url'
 import {
+  describeSpan,
+  dripStatus,
+  estimateDripFinish,
+  formatUk,
+} from '@/helpers/buried-drip'
+import {
   Alert,
   Anchor,
   Badge,
   Button,
   Group,
+  NumberInput,
   Paper,
   Select,
   Stack,
@@ -62,7 +69,6 @@ function BuriedYearPanel({ year }: { year: GetBuriedYears200Item }) {
   const update = usePutBuriedYearsYear()
   const generate = usePostBuriedYearsYearGenerate()
   const dmTest = usePostBuriedYearsYearDmTest()
-  const dmAll = usePostBuriedYearsYearDmAll()
   const [uploading, setUploading] = useState(false)
   const [cutoff, setCutoff] = useState<string | null>(year.cutoff_date)
 
@@ -171,36 +177,9 @@ function BuriedYearPanel({ year }: { year: GetBuriedYears200Item }) {
 
             <Group align="flex-end">
               <TestDm year={yearParam} send={dmTest.mutate} sending={dmTest.isPending} />
-              <Button
-                color="red"
-                disabled={!published || year.dm_pending_count === 0}
-                loading={dmAll.isPending}
-                onClick={() =>
-                  modals.openConfirmModal({
-                    title: `DM everyone their Buried ${year.year}`,
-                    children: (
-                      <Text>
-                        This DMs {year.dm_pending_count} player
-                        {year.dm_pending_count === 1 ? '' : 's'} their link.
-                        Anyone already DMed is skipped, so it's safe to re-run
-                        after failures. Only works in prod.
-                      </Text>
-                    ),
-                    labels: { confirm: 'Send DMs', cancel: 'Cancel' },
-                    confirmProps: { color: 'red' },
-                    onConfirm: () => dmAll.mutate({ year: yearParam }),
-                  })
-                }
-              >
-                DM everyone
-              </Button>
             </Group>
-            {dmAll.data?.status === 200 && (
-              <Text size="sm">
-                Sent {dmAll.data.data.sent}, failed {dmAll.data.data.failed},
-                skipped {dmAll.data.data.skipped} (no Discord link).
-              </Text>
-            )}
+
+            <DmDrip year={year} />
 
             <Text size="sm" c="dimmed">
               Decks live at{' '}
@@ -213,6 +192,110 @@ function BuriedYearPanel({ year }: { year: GetBuriedYears200Item }) {
         </Group>
       </Stack>
     </Paper>
+  )
+}
+
+/**
+ * DMs every player their link one at a time, one every N minutes, 08:00–22:00
+ * UK, in random order, sent by a minute cron on the backend (prod only).
+ */
+function DmDrip({ year }: { year: GetBuriedYears200Item }) {
+  const drip = usePostBuriedYearsYearDmDrip()
+  const running = year.dm_interval_minutes !== null
+  const [interval, setIntervalMinutes] = useState<number | string>(
+    year.dm_interval_minutes ?? 10,
+  )
+  const minutes = typeof interval === 'number' ? interval : NaN
+  const validInterval = Number.isInteger(minutes) && minutes >= 1
+  const yearParam = String(year.year)
+  const published = year.published_at !== null
+  const status = dripStatus(year)
+
+  const start = () => {
+    const now = new Date()
+    const finish = estimateDripFinish(year.dm_pending_count, minutes, now)
+    modals.openConfirmModal({
+      title: `Start DMing Buried ${year.year}`,
+      children: (
+        <Stack gap="xs">
+          <Text>
+            DMs {year.dm_pending_count} player
+            {year.dm_pending_count === 1 ? '' : 's'} their link, in random
+            order, one every {minutes} minute{minutes === 1 ? '' : 's'}, only
+            between 08:00 and 22:00 UK time. The first goes within a minute
+            (or at 08:00).
+          </Text>
+          {finish && (
+            <Text>
+              The last should go around <strong>{formatUk(finish)}</strong>{' '}
+              ({describeSpan(now, finish)} from now).
+            </Text>
+          )}
+          <Text size="sm" c="dimmed">
+            Anyone already DMed is skipped. Players whose DMs fail are skipped
+            for this run and retried if you start it again. Only works in prod.
+          </Text>
+        </Stack>
+      ),
+      labels: { confirm: 'Start', cancel: 'Cancel' },
+      confirmProps: { color: 'red' },
+      onConfirm: () =>
+        drip.mutate({ year: yearParam, data: { interval_minutes: minutes } }),
+    })
+  }
+
+  return (
+    <Stack gap="xs">
+      <Group align="flex-end">
+        <NumberInput
+          label="Minutes between DMs"
+          value={interval}
+          onChange={setIntervalMinutes}
+          min={1}
+          max={24 * 60}
+          allowDecimal={false}
+          w={180}
+        />
+        {running ? (
+          <>
+            <Button
+              variant="default"
+              disabled={!validInterval || minutes === year.dm_interval_minutes}
+              loading={drip.isPending}
+              onClick={() =>
+                drip.mutate({ year: yearParam, data: { interval_minutes: minutes } })
+              }
+            >
+              Update interval
+            </Button>
+            <Button
+              color="red"
+              variant="outline"
+              loading={drip.isPending}
+              onClick={() => drip.mutate({ year: yearParam, data: { stop: true } })}
+            >
+              Stop
+            </Button>
+          </>
+        ) : (
+          <Button
+            color="red"
+            disabled={!published || !validInterval || year.dm_pending_count === 0}
+            loading={drip.isPending}
+            onClick={start}
+          >
+            Start DMing everyone
+          </Button>
+        )}
+      </Group>
+      {status && <Alert color="blue">{status}</Alert>}
+      {year.dm_failed_count > 0 && (
+        <Text size="sm" c="dimmed">
+          {year.dm_failed_count} couldn't be DMed (DMs closed or left the
+          server); starting again retries them.
+        </Text>
+      )}
+    </Stack>
   )
 }
 

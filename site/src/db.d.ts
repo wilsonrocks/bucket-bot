@@ -37,6 +37,7 @@ export interface Achievement {
 
 export interface BuriedPlayer {
   cards: Json;
+  dm_failed_at: Timestamp | null;
   dm_sent_at: Timestamp | null;
   generated_at: Generated<Timestamp>;
   player_id: number;
@@ -47,6 +48,8 @@ export interface BuriedYear {
   card_back_image_key: string | null;
   created_at: Generated<Timestamp>;
   cutoff_date: Timestamp;
+  dm_interval_minutes: number | null;
+  dm_next_at: Timestamp | null;
   published_at: Timestamp | null;
   year: number;
 }

@@ -154,10 +154,11 @@ import type {
   PostBotEventId400,
   PostBotEventId502,
   PostBotEventIdBody,
-  PostBuriedYearsYearDmAll200,
-  PostBuriedYearsYearDmAll400,
-  PostBuriedYearsYearDmAll403,
-  PostBuriedYearsYearDmAll404,
+  PostBuriedYearsYearDmDrip200,
+  PostBuriedYearsYearDmDrip400,
+  PostBuriedYearsYearDmDrip403,
+  PostBuriedYearsYearDmDrip404,
+  PostBuriedYearsYearDmDripBody,
   PostBuriedYearsYearDmTest200,
   PostBuriedYearsYearDmTest403,
   PostBuriedYearsYearDmTestBody,
@@ -6800,62 +6801,64 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPostBuriedYearsYearDmTestMutationOptions(options), queryClient);
     }
-    export type postBuriedYearsYearDmAllResponse200 = {
-  data: PostBuriedYearsYearDmAll200
+    export type postBuriedYearsYearDmDripResponse200 = {
+  data: PostBuriedYearsYearDmDrip200
   status: 200
 }
 
-export type postBuriedYearsYearDmAllResponse400 = {
-  data: PostBuriedYearsYearDmAll400
+export type postBuriedYearsYearDmDripResponse400 = {
+  data: PostBuriedYearsYearDmDrip400
   status: 400
 }
 
-export type postBuriedYearsYearDmAllResponse403 = {
-  data: PostBuriedYearsYearDmAll403
+export type postBuriedYearsYearDmDripResponse403 = {
+  data: PostBuriedYearsYearDmDrip403
   status: 403
 }
 
-export type postBuriedYearsYearDmAllResponse404 = {
-  data: PostBuriedYearsYearDmAll404
+export type postBuriedYearsYearDmDripResponse404 = {
+  data: PostBuriedYearsYearDmDrip404
   status: 404
 }
 
-export type postBuriedYearsYearDmAllResponseSuccess = (postBuriedYearsYearDmAllResponse200) & {
+export type postBuriedYearsYearDmDripResponseSuccess = (postBuriedYearsYearDmDripResponse200) & {
   headers: Headers;
 };
-export type postBuriedYearsYearDmAllResponseError = (postBuriedYearsYearDmAllResponse400 | postBuriedYearsYearDmAllResponse403 | postBuriedYearsYearDmAllResponse404) & {
+export type postBuriedYearsYearDmDripResponseError = (postBuriedYearsYearDmDripResponse400 | postBuriedYearsYearDmDripResponse403 | postBuriedYearsYearDmDripResponse404) & {
   headers: Headers;
 };
 
-export type postBuriedYearsYearDmAllResponse = (postBuriedYearsYearDmAllResponseSuccess | postBuriedYearsYearDmAllResponseError)
+export type postBuriedYearsYearDmDripResponse = (postBuriedYearsYearDmDripResponseSuccess | postBuriedYearsYearDmDripResponseError)
 
-export const getPostBuriedYearsYearDmAllUrl = (year: string,) => {
+export const getPostBuriedYearsYearDmDripUrl = (year: string,) => {
 
 
   
 
-  return `/v1/buried/years/${year}/dm-all`
+  return `/v1/buried/years/${year}/dm-drip`
 }
 
-export const postBuriedYearsYearDmAll = async (year: string, options?: RequestInit): Promise<postBuriedYearsYearDmAllResponse> => {
+export const postBuriedYearsYearDmDrip = async (year: string,
+    postBuriedYearsYearDmDripBody: PostBuriedYearsYearDmDripBody, options?: RequestInit): Promise<postBuriedYearsYearDmDripResponse> => {
   
-  return customFetch<postBuriedYearsYearDmAllResponse>(getPostBuriedYearsYearDmAllUrl(year),
+  return customFetch<postBuriedYearsYearDmDripResponse>(getPostBuriedYearsYearDmDripUrl(year),
   {      
     ...options,
-    method: 'POST'
-    
-    
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      postBuriedYearsYearDmDripBody,)
   }
 );}
   
 
 
 
-export const getPostBuriedYearsYearDmAllMutationOptions = <TError = PostBuriedYearsYearDmAll400 | PostBuriedYearsYearDmAll403 | PostBuriedYearsYearDmAll404,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>, TError,{year: string}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>, TError,{year: string}, TContext> => {
+export const getPostBuriedYearsYearDmDripMutationOptions = <TError = PostBuriedYearsYearDmDrip400 | PostBuriedYearsYearDmDrip403 | PostBuriedYearsYearDmDrip404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmDrip>>, TError,{year: string;data: PostBuriedYearsYearDmDripBody}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmDrip>>, TError,{year: string;data: PostBuriedYearsYearDmDripBody}, TContext> => {
 
-const mutationKey = ['postBuriedYearsYearDmAll'];
+const mutationKey = ['postBuriedYearsYearDmDrip'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -6865,10 +6868,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>, {year: string}> = (props) => {
-          const {year} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBuriedYearsYearDmDrip>>, {year: string;data: PostBuriedYearsYearDmDripBody}> = (props) => {
+          const {year,data} = props ?? {};
 
-          return  postBuriedYearsYearDmAll(year,requestOptions)
+          return  postBuriedYearsYearDmDrip(year,data,requestOptions)
         }
 
 
@@ -6878,19 +6881,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PostBuriedYearsYearDmAllMutationResult = NonNullable<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>>
-    
-    export type PostBuriedYearsYearDmAllMutationError = PostBuriedYearsYearDmAll400 | PostBuriedYearsYearDmAll403 | PostBuriedYearsYearDmAll404
+    export type PostBuriedYearsYearDmDripMutationResult = NonNullable<Awaited<ReturnType<typeof postBuriedYearsYearDmDrip>>>
+    export type PostBuriedYearsYearDmDripMutationBody = PostBuriedYearsYearDmDripBody
+    export type PostBuriedYearsYearDmDripMutationError = PostBuriedYearsYearDmDrip400 | PostBuriedYearsYearDmDrip403 | PostBuriedYearsYearDmDrip404
 
-    export const usePostBuriedYearsYearDmAll = <TError = PostBuriedYearsYearDmAll400 | PostBuriedYearsYearDmAll403 | PostBuriedYearsYearDmAll404,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>, TError,{year: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+    export const usePostBuriedYearsYearDmDrip = <TError = PostBuriedYearsYearDmDrip400 | PostBuriedYearsYearDmDrip403 | PostBuriedYearsYearDmDrip404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBuriedYearsYearDmDrip>>, TError,{year: string;data: PostBuriedYearsYearDmDripBody}, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postBuriedYearsYearDmAll>>,
+        Awaited<ReturnType<typeof postBuriedYearsYearDmDrip>>,
         TError,
-        {year: string},
+        {year: string;data: PostBuriedYearsYearDmDripBody},
         TContext
       > => {
-      return useMutation(getPostBuriedYearsYearDmAllMutationOptions(options), queryClient);
+      return useMutation(getPostBuriedYearsYearDmDripMutationOptions(options), queryClient);
     }
     export type getPaintingChallengeYearResponse200 = {
   data: GetPaintingChallengeYear200Item[]

@@ -6,6 +6,7 @@ import { syncUpcomingEvents } from "../calendar/sync-upcoming-events.js";
 import { syncAchievements } from "../achievements/sync-achievements";
 import { announceNextPlayer } from "../achievements/announce";
 import { isUkWorkingHours } from "../achievements/working-hours";
+import { runBuriedDripTick } from "../buried/send-dms";
 
 // Every Monday at 09:00 UK time (Europe/London handles BST/GMT automatically).
 const WEEKLY_CRON = "0 9 * * 1";
@@ -101,5 +102,25 @@ export async function runAchievementsTick(
     }
   } catch (err) {
     console.error("Scheduled achievements announcement failed:", err);
+  }
+}
+
+// Every minute; the tick itself checks each drip's interval and 08:00–22:00.
+export const BURIED_DRIP_CRON = "* * * * *";
+
+/**
+ * Arms the Malifaux Buried DM drip: nothing is sent until an admin starts a
+ * drip for a year. Gated on ENABLE_SCHEDULER (prod) like the others.
+ */
+export function startBuriedDripScheduler(db: Kysely<DB>): void {
+  cron.schedule(BURIED_DRIP_CRON, () => buriedDripCronTick(db), { timezone: TIMEZONE });
+  console.log(`Buried DM drip scheduled for '${BURIED_DRIP_CRON}' (${TIMEZONE})`);
+}
+
+export async function buriedDripCronTick(db: Kysely<DB>): Promise<void> {
+  try {
+    await runBuriedDripTick(db);
+  } catch (err) {
+    console.error("Buried DM drip tick failed:", err);
   }
 }
